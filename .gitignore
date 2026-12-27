@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+build/
+
+# Rust / Soroban build output
+target/
+# Cargo.lock is kept for the contract workspace (reproducible builds).
+test_snapshots/
+
+# Local Stellar settings
+.soroban/
+.stellar/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Test and tool output
+coverage/
+.pytest_cache/
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.vercel/
+
+# Auto-generated files
+frontend/AGENTS.md
