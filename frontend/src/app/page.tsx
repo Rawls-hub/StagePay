@@ -6,7 +6,6 @@ import { AppShell } from "@/components/layout/app-shell";
 import { AgreementWorkspace } from "@/components/agreements/agreement-workspace";
 import { CreateAgreement } from "@/components/agreements/create-agreement";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
-import { buttonStyles } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -14,9 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
 import {
-  ActivityIcon,
   AgreementsIcon,
   CheckCircleIcon,
   ClockIcon,
@@ -94,10 +91,10 @@ export default function Home() {
           className="scroll-mt-32 space-y-8 lg:scroll-mt-8"
         >
           <PageHeading
-            eyebrow="Design system preview"
+            eyebrow="Milestone escrow on Stellar Testnet"
             title="Overview"
-            description="Milestone-based payments, protected by agreement. This sample workspace previews the shared layout, cards, status styles, and controls."
-            actions={<Badge tone="warning">Illustrative sample data</Badge>}
+            description="StagePay holds client funds in escrow and releases each milestone payment when the work is approved. This page is a quick tour: the cards below are sample data, and the agreement workspace reads live data from the deployed contract."
+            actions={<Badge tone="warning">Sample overview data</Badge>}
           />
 
           <div className="flex items-start gap-3 rounded-card border border-amber-border bg-amber-soft p-4 sm:p-5">
@@ -105,11 +102,11 @@ export default function Home() {
               <ShieldIcon className="size-4" />
             </span>
             <div>
-              <p className="text-sm font-semibold text-ink">Preview only</p>
+              <p className="text-sm font-semibold text-ink">Sample data on this page only</p>
               <p className="mt-1 text-sm leading-6 text-ink-muted">
-                All names, amounts, dates, and statuses on this page are
-                illustrative sample data. No wallet is connected, and no
-                contract data is loaded.
+                The four summary cards below are illustrative sample data. The
+                Agreement workspace and Create agreement sections use the live
+                Stellar Testnet contract when you open them.
               </p>
             </div>
           </div>
@@ -174,38 +171,69 @@ export default function Home() {
         </section>
 
         <section
-          id="activity"
+          id="how-it-works"
           className="scroll-mt-32 space-y-5 lg:scroll-mt-8"
         >
           <SectionHeading
-            eyebrow="Activity"
-            title="Empty state"
-            description="A clear empty state for a workspace with no events yet."
+            eyebrow="How it works"
+            title="How StagePay protects a payment"
+            description="A short tour of the escrow lifecycle enforced by the Soroban contract."
           />
-          <EmptyState
-            title="No activity yet"
-            description="When a sample agreement is funded or a milestone is approved, its activity will appear here. This preview does not load events from a wallet or contract."
-            icon={<ActivityIcon className="size-5" />}
-            action={
-              <a
-                href="#agreements"
-                className={buttonStyles({ variant: "outline", size: "sm" })}
-              >
-                View sample agreements
-              </a>
-            }
-          />
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                step: "1",
+                title: "Agree and accept",
+                detail:
+                  "The client creates an agreement with milestones, amounts, and deadlines. The freelancer accepts it.",
+              },
+              {
+                step: "2",
+                title: "Fund escrow",
+                detail:
+                  "The client deposits XLM into the contract. Funds stay locked until a milestone is approved or refunded.",
+              },
+              {
+                step: "3",
+                title: "Submit and review",
+                detail:
+                  "The freelancer submits a work hash. The client approves, or asks for a revision up to 3 times.",
+              },
+              {
+                step: "4",
+                title: "Release or resolve",
+                detail:
+                  "Approval releases the milestone payment. Auto-release, refunds, cancellation, and disputes have defined rules.",
+              },
+            ].map((item) => (
+              <Card key={item.step} className="h-full">
+                <CardContent className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald">
+                    Step {item.step}
+                  </p>
+                  <p className="text-sm font-semibold text-ink">{item.title}</p>
+                  <p className="text-xs leading-5 text-ink-muted">{item.detail}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <p className="text-xs leading-5 text-ink-muted">
+            To inspect the verified Testnet run, import Agreement ID{" "}
+            <span className="font-mono font-semibold text-ink">3</span> in the
+            Agreement workspace above. Its Milestone 1 was released after one
+            revision, and 0.5 XLM remains in escrow for Milestone 2.
+          </p>
         </section>
 
         <section
-          id="settings"
+          id="status-styles"
           className="scroll-mt-32 space-y-5 lg:scroll-mt-8"
         >
           <SectionHeading
-            eyebrow="Settings"
-            title="Status styles"
-            description="Reusable milestone status badges with text labels and restrained colour."
-            action={<Badge tone="neutral">Design tokens</Badge>}
+            eyebrow="Reference"
+            title="Milestone status styles"
+            description="Each milestone status pairs a text label with a tone, so state is not communicated by colour alone."
+            action={<Badge tone="neutral">Design reference</Badge>}
           />
 
           <Card>

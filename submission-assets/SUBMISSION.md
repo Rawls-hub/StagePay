@@ -1,6 +1,7 @@
 # StagePay — Stellar Hacks: Full Orbit submission package
 
-Status: prepared, not submitted. Do not submit until the owner approves.
+Status: updated locally for owner review. The latest improvements are not yet
+committed or pushed. Do not submit until the owner approves.
 
 ## Hackathon facts (checked December 29, 2026)
 
@@ -8,82 +9,161 @@ Status: prepared, not submitted. Do not submit until the owner approves.
 - Page: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail
 - Rules: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules
 - Submission deadline: December 29, 2026 at 20:00 UTC (9:00 PM West Africa Time).
-- Prize pool: $10,000 in XLM for the top ten projects.
+  The DoraHacks countdown is the official clock. Late submissions are rejected.
+- Prize pool: $10,000 in XLM for the top ten projects ($3,000 / $2,000 / $1,250 /
+  $1,000 / $750 / $400 each for 6th–10th).
 - Judging: Working product 30, Innovation 25, Market fit 25, Code quality 20.
 - Only work done during the submission period (December 14–29, 2026) is scored.
-- Eligibility: age 18+, not in a sanctioned country or on a restricted list,
-  not an SDF or Hackathon team member or judge.
+- Eligibility: age 18+, not in a sanctioned or restricted location, not an SDF
+  or hackathon team member or judge.
+- Required: public open-source repo with a clear README, something that runs on
+  Stellar Testnet or Mainnet with contract IDs or transaction hashes, and clear
+  run instructions. Demo video is optional. Entrants keep their project and
+  choose the licence.
 
 ## Submission requirements and status
 
 | Requirement | Status | Notes |
 | --- | --- | --- |
-| Public open-source repository | Present, needs update | https://github.com/Rawls-hub/StagePay is public. The latest local commit (`f9e87db`) is pushed, but all new work is uncommitted and not on GitHub. The owner must approve commit and push. |
-| Clear README: what it does, who it is for, how to run | Complete locally | README has purpose, target users, "How to run", environment variables, test commands, contract ID, and verified Testnet transactions. The updated README is not yet pushed. No LICENSE file is present; the rules let the team pick a license. |
-| Runs on Stellar (contract ID or transaction hashes) | Verified on Testnet | Contract ID and seven Agreement #3 transaction hashes are listed below and in README. |
-| Clear run instructions / live link | Complete locally | README "How to run": copy `frontend/.env.example` to `frontend/.env.local`, `cd frontend && npm install`, `npm run dev`, open `http://localhost:3000`. No hosted live link exists. |
-| Demo video (optional) | Present as a local file | `submission-assets/video/StagePay-demo.mp4` (20 s, 1920×1080, H.264 + AAC). It shows the UI with Agreement #2 read-only data; it does not show wallet signatures or transaction confirmations. It is not hosted online. |
-| Honest scope statement | Complete | README lists implemented and non-implemented items. |
+| Public open-source repository | Present, needs latest push | https://github.com/Rawls-hub/StagePay is public. Published commit: `80520dfb973c388381b50e9dad662d698eba0e9e`. New local improvements (UI wording, docs, demo, screenshots, LICENSE) are uncommitted and need owner approval to push. MIT LICENSE added. |
+| Clear README: what it does, who it is for, how to run | Complete locally | README has purpose, Start here links, architecture, "How to run", environment variables, test commands, contract ID, verified transactions, demo links, and honest limitations. |
+| Something that runs on Stellar | Verified on Testnet | Contract ID and seven Agreement #3 transaction hashes are listed below, in the README, and in the video. |
+| Clear run instructions / live link | Complete locally | README "How to run": copy `frontend/.env.example` to `frontend/.env.local`, `cd frontend && npm install`, `npm run dev`, open `http://localhost:3000`. Judges can import Agreement ID 3. No hosted live link exists. |
+| Demo video (optional) | Present as a local file | `submission-assets/video/StagePay-demo.mp4`: 88 seconds, 1920x1080, 30 fps, H.264 + AAC. Genuine app screens with Agreement #3 live data and genuine Stellar Expert release transaction and contract pages. Read-only walkthrough; no new transactions were sent for the video. Not hosted online. |
+| Honest scope statement | Complete | README, SUBMISSION.md, and docs list implemented, contract-only, and missing items. |
 
 ## Ready-to-paste BUIDL text
 
 **Project name:** StagePay
 
-**Tagline:** Milestone-based escrow for freelancers and clients on Stellar.
+**Tagline:** Milestone escrow for freelancers and clients on Stellar.
 
 **Repository:** https://github.com/Rawls-hub/StagePay
 
-**Description:**
+**Short description:**
 
-StagePay is a freelance milestone escrow platform built on Stellar. A client
-and a freelancer agree on deliverables, amounts, and deadlines up front. The
-client funds escrow, and payment is released as each milestone is approved.
-The contract handles acceptance, funding, milestone submission, revision
-requests (up to 3), approval and release, auto-release after a 3-day review
-period, refunds after a missed deadline, mutual cancellation, and disputes
-resolved by a resolver. Every agreement shows live escrow accounting.
+StagePay is a working milestone escrow app on Stellar Testnet. A client and a
+freelancer agree on milestones, amounts, and deadlines. The client locks XLM in
+a Soroban contract, and payment is released only through defined rules:
+approval, up to three revisions, a 3-day review period with a permissionless
+auto-release fallback, deadline refunds, mutual cancellation, and resolver
+disputes. Agreement #3 completed a full real Testnet lifecycle with one
+revision and an exact 0.5 XLM release; 0.5 XLM remains in escrow.
 
-The frontend is a Next.js app with a Freighter wallet on Stellar Testnet. The
-Soroban contract is written in Rust. Scope changes and mutual dispute
-resolution exist in the contract but are not yet in the frontend UI. The
-overview dashboard uses clearly labeled sample data, not live contract data.
+**Full project description:**
 
-The core lifecycle was verified on Stellar Testnet with Agreement #3
-(2 milestones of 0.5 XLM each): create, accept, fund, submit Milestone 1,
-request a revision, resubmit, approve, and release 0.5 XLM. The remaining
-0.5 XLM stays in escrow for Milestone 2.
+*Problem.* Freelancers risk late or missing payment, especially on cross-border
+project work. Clients risk paying for incomplete work. Traditional marketplaces
+solve part of this by holding funds, but they charge fees (Upwork freelancers
+pay 0–15%, Fiverr sellers 20%, Escrow.com Standard 2.6% up to $5,000 with a $50
+minimum) and disputes are decided inside a private process. Surveys show the
+pain: Fairwork's 2025 cloudwork report found 31.2% of respondents experienced
+non-payment and 38% late payment; only 15% of freelancers in Remote's 2025
+survey said they are always paid on time.
+
+*Solution.* StagePay is an open-source Next.js app and a Soroban contract on
+Stellar Testnet. It holds native XLM through the official XLM Stellar Asset
+Contract. The contract enforces the full payment lifecycle:
+
+- Client creates an agreement with 1–20 milestones; freelancer accepts; client
+  funds escrow (partial funding is allowed until the total is reached).
+- Freelancer submits a 32-byte work hash before the deadline. Client approves
+  and releases payment, or requests a revision (up to 3, feedback hash stored,
+  at least 7 days added to the deadline if needed).
+- If the client does not act within 3 days, anyone can claim auto-release, which
+  always pays the stored freelancer.
+- If a milestone passes its deadline unsubmitted, anyone can refund it to the
+  stored client.
+- Either party can open a dispute before the review deadline. The agreed
+  resolver chooses Release, Refund, or Split with exact amounts. A mutual
+  two-party fallback exists in the contract.
+- Cancellation works before funding, and mutually in Active when all milestones
+  are Pending and no dispute is open.
+- Scope changes (editing amounts, deadlines, deliverable hashes, or adding
+  milestones) require both parties and exact gap funding or refund. This exists
+  in the contract with tests; the frontend UI is not built yet.
+
+*Innovation.* Escrow is a known idea; StagePay's twist is a non-custodial,
+admin-free contract with explicit revision caps, a bounded review window with a
+permissionless fallback, deadline refunds, and an on-chain scope-change approval
+process, all on Stellar's low-fee settlement rail. The fund flow and rules are
+public and independently verifiable.
+
+*Stellar integration.* Rust Soroban contract (SDK v30) compiled to WebAssembly,
+deployed on Stellar Testnet. Transfers use the official native XLM SAC
+(`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`). The constructor
+rejects any other network ID or token. Frontend signing uses the Freighter
+wallet; keys never leave Freighter.
+
+*Verified run.* Agreement #3 (two milestones of 0.5 XLM, total 1 XLM): create,
+accept, fund 1 XLM, submit Milestone 1, request one revision, resubmit with a
+new hash, approve and release 0.5 XLM. All seven transactions are `SUCCESS` on
+Stellar Testnet. Final state: agreement Active; Milestone 1 Released with 1
+revision; Milestone 2 Pending; 0.5 XLM remains in escrow; contract balance
+0.5 XLM (confirmed on Stellar Expert).
+
+*Market (hypothesis, not yet validated).* Primary users: independent
+freelancers and small agencies doing milestone-based digital work across
+borders, where platform fees matter and payment terms can be written in code.
+Secondary: small clients, Stellar ecosystem projects paying contributors, and
+resolvers. Initial focus hypothesis: English-speaking freelancers and small
+agencies in West Africa and similar emerging markets serving US/UK/EU clients.
+Revenue could come from a small optional fee, an agency plan, or a resolver
+market fee; none is implemented or tested. See
+`docs/innovation-and-market.md` for the full comparison, barriers, interview
+questions, and source list. No user interviews or traction exist yet.
+
+*What is finished in the frontend:* wallet connection and network check;
+agreement creation; discovery by sync and ID import; live agreement details and
+accounting; accept; fund (including partial); submit/resubmit; request
+revision; approve and release; claim auto-release; refund expired milestone;
+cancel (direct, request, withdraw, approve); open dispute; resolver resolve;
+transaction pending/failed/confirmed states with hash; pending-creation
+recovery; refresh button.
+
+*What is not finished:* scope-change UI and mutual dispute resolution UI
+(contract only); local transaction history; sample overview cards are labelled
+sample data; Testnet only; XLM only (no stablecoin); no hosted live link; no
+mobile app; auto-release, refund, cancellation, and dispute were tested with
+unit tests but not with real Testnet transactions; no independent security
+audit.
 
 **Network:** Stellar Testnet only.
 
 **Contract ID:**
 `CBX3GWSTSKUXKVY4T3BWBTJJ637U7FS2X2PKGNXLOA6QTA2VQRA5UDKB`
 
-**How to run:** see the "How to run" section of the README. Short form:
+**How to run:**
 
 ```sh
+git clone https://github.com/Rawls-hub/StagePay.git
+cd StagePay
 cp frontend/.env.example frontend/.env.local
 cd frontend && npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. No secrets or API keys are needed. A Freighter
-wallet on Stellar Testnet is needed only to sign transactions.
+Open `http://localhost:3000`. No secrets or API keys are needed. To see the
+verified run, open the Agreement workspace, import ID `3`, and select it.
+Freighter on Stellar Testnet is needed only to sign transactions.
 
 **Demo video (optional):** local file
-`submission-assets/video/StagePay-demo.mp4`.
+`submission-assets/video/StagePay-demo.mp4` (88 seconds). It shows the real app
+and real Stellar Expert evidence for Agreement #3. Add a hosted link here if
+the owner uploads it before submission.
 
-**Screenshots:** `submission-assets/screenshots-final/01`–`05`.
+**Screenshots:** `submission-assets/screenshots-final/01`–`07` (app and
+Stellar Expert, 1920x1080).
 
-**What is finished:** create, accept, fund, submit, request revision,
-resubmit, approve and release, claim auto-release, refund expired milestone,
-cancel request/withdraw/approve, open dispute, resolver resolve, live escrow
-accounting, transaction status and hash per action, pending-transaction
-recovery for agreement creation.
+**Judge guide:** `docs/judge-walkthrough.md`.
 
-**What is not finished:** scope change UI and mutual dispute resolution UI
-are contract-only; local transaction history is not stored; overview
-dashboard figures are sample data; Testnet only; auto-release, refund,
-cancellation, and dispute flows were not run with real Testnet transactions.
+**Tests:** frontend 736 tests passed (`npx vitest run`), TypeScript passed,
+production build passed; contract 145 tests passed (`cargo test`).
+
+**Security:** internal review only, no independent audit. See
+`docs/security-review.md`.
+
+**Licence:** MIT (`LICENSE`).
 
 ## Verified on Stellar Testnet (Agreement #3)
 
@@ -109,36 +189,66 @@ Agreement #3: 2 milestones of 0.5 XLM each, total 1 XLM. Client account
 Final contract state read after the release:
 
 - Agreement #3 status: `Active`.
-- Milestone 1 status: `Released`, revision count `1`.
-- Milestone 2 status: `Pending`, amount `0.5 XLM`.
-- `total_deposited = 10000000` stroops (1 XLM).
-- `released_total = 5000000` stroops (0.5 XLM).
+- Milestone 1 status: `Released`, revision count `1`, feedback hash
+  `5527a851159ddf11ad2eee819c932be5883586235e1899c0436e6b02c218a781`,
+  submission hash `a8f3c91d7e624b50f1a9d836c2e75b41d09f6a83e4b2175c9d3f6081a2b5e7c4`.
+- Milestone 2 status: `Pending`, amount `0.5 XLM`, revision count `0`.
+- `total_amount = 10000000` stroops; `total_deposited = 10000000`;
+  `released_total = 5000000`; `refunded_total = 0`.
 - Escrow balance `5000000` stroops (0.5 XLM); outstanding obligations
-  `5000000` stroops; refunded `0`.
-- Release transfer event: contract → Freelancer, amount `5000000` stroops,
-  in transaction `281c8db0…3fd2f`.
+  `5000000`; terminal amount total `5000000`; terminal count `1`.
+- Stellar Expert contract page balance: `0.5 XLM`.
+- Release transfer event: contract to Freelancer for `5000000` stroops in
+  transaction `281c8db0…3fd2f`. Stellar Expert shows the transaction as
+  Successful, ledger 6502479, `approve_milestone(3, 0)`.
+- Simulated duplicate resubmission after release returned contract error #2
+  (`InvalidState`).
 
-## Check results (December 29, 2026)
+Explorer links:
 
-- Frontend tests: 41 files, 736 tests passed (`npx vitest run`).
-- TypeScript: `npx tsc --noEmit` exited 0.
-- Production build: `npm run build` exited 0.
-- Contract source files were not modified. Contract unit tests were not rerun.
-- Video: 20.0 s, 1920×1080, 30 fps, H.264 + AAC; poster is a valid 1920×1080
-  JPEG. Frames match the plan in `video/brag-plan.md`.
-- Screenshots: 5 final PNG files at 1920×1080, genuine UI captures with
-  Agreement #2 (read-only) data.
-- No secrets were found in the repository. `frontend/.env.local` is ignored by
-  Git; `.env.example` contains only public Testnet values.
+- Release transaction:
+  https://stellar.expert/explorer/testnet/tx/281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f
+- Contract:
+  https://stellar.expert/explorer/testnet/contract/CBX3GWSTSKUXKVY4T3BWBTJJ637U7FS2X2PKGNXLOA6QTA2VQRA5UDKB
 
-## Remaining owner actions
+## Honest assessment against judging criteria
 
-1. Approve commit and push of all local changes to
-   https://github.com/Rawls-hub/StagePay (branch `main`). The public repo
-   currently lacks the new features, README updates, and submission assets.
-2. Optional: add a LICENSE file.
-3. Optional: host the demo video online and add the link to the submission.
-4. Register or log in on DoraHacks, open the Stellar Hacks: Full Orbit page,
-   click "Submit Build", and fill the BUIDL form with the text above and the
-   GitHub repository link before December 29, 2026 at 20:00 UTC.
-5. Confirm eligibility and, if asked later, complete winner verification.
+This is a self-assessment, not a predicted score. Judges decide.
+
+| Criterion | Strengths | Gaps that could cost points |
+| --- | --- | --- |
+| Working product (30) | App runs and reads live Agreement #3 state; full lifecycle wired for all main actions; real 7-transaction Testnet run with one revision and exact release; clear judge walkthrough; 88-second genuine demo video with explorer evidence; error, pending, and confirmed states; 736 frontend tests, TypeScript, build, and 145 contract tests pass. | No hosted live demo; judges must run locally. Agreement #3 proof is read-only; other flows (dispute, auto-release, refund, cancel) were not run with real Testnet transactions. Scope-change and mutual dispute UIs are missing. Wallet setup is required for signing. |
+| Innovation (25) | Non-custodial admin-free Soroban escrow; revision cap and review-window fallback; permissionless refund after deadline; resolver splits with mutual fallback; two-sided scope-change approval in contract; official XLM SAC only; testnet network enforced at construction. | Escrow itself is not new. Scope-change innovation is not visible in the app. No stablecoin or Stellar-specific wallet/agent feature that a judge cannot get from a generic EVM escrow. |
+| Market fit (25) | Clear target segment and problem; documented platform fees and late-payment evidence; honest competitor comparison; adoption barriers, revenue hypotheses, interview questionnaire, and expansion path documented. | No user interviews, pilot, waitlist, or usage data. No hosted sign-up. XLM volatility and wallet onboarding are unsolved for real users. Testnet only. |
+| Code quality (20) | Clean Rust contract with 145 tests, checked arithmetic, lock-before-transfer pattern, no admin; typed Next.js/TypeScript code; 736 tests; secret-free repo; documented internal security review with known limits; MIT licence; docs separate facts, hypotheses, and assumptions. | Single 1,674-line contract file; no independent audit; no fuzzing; dependency audits not run; scope/mutual-dispute contract code has no UI; contract-only test counts are not shown in a coverage report. |
+
+### What could still prevent a top-three finish
+
+1. **No hosted live link.** Judges are asked to clone and run the app. A working
+   public demo link would remove the biggest friction and is not included here.
+2. **No real Testnet run of dispute, refund, auto-release, or cancellation.**
+   Those flows rely on unit tests only.
+3. **Unfinished contract features visible in the README.** Scope-change UI is
+   described as the key differentiator but is not usable in the app.
+4. **No market validation.** There are no interviews, pilots, or traction; the
+   market score rests on documented hypotheses and external data.
+5. **Crowded category.** Many hackathon entries are escrow or payment apps.
+   Generic escrow may not stand out on innovation without a sharper Stellar
+   twist or visible scope-change experience.
+
+## Remaining owner actions (in order)
+
+1. **Review and approve commit and push** of the latest local changes to
+   https://github.com/Rawls-hub/StagePay (branch `main`). The public repo still
+   shows commit `80520dfb…` without these improvements.
+2. Optional but valuable: **host the demo video** (for example as an unlisted
+   video or a GitHub release asset) and add the link to the submission. The
+   video file is about 25 MB, below GitHub's 100 MB file limit.
+3. Optional: deploy a public frontend preview and add the live link. This
+   requires no secrets, only the public Testnet env values.
+4. **Submit the DoraHacks BUIDL**: log in to DoraHacks, open
+   https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail, click
+   "Submit Build", paste the text above, add the GitHub repository link, and
+   submit before December 29, 2026 at 20:00 UTC.
+5. Confirm eligibility (18+, not in a sanctioned/restricted location, not an SDF
+   or hackathon team member/judge) and complete winner verification if asked.

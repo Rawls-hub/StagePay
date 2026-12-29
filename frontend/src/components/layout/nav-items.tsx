@@ -17,6 +17,6 @@ export const navItems: NavItem[] = [
   { label: "Overview", href: "#overview", icon: OverviewIcon },
   { label: "Agreements", href: "#agreements", icon: AgreementsIcon },
   { label: "Create Agreement", href: "#create-agreement", icon: CreateIcon },
-  { label: "Activity", href: "#activity", icon: ActivityIcon },
-  { label: "Settings", href: "#settings", icon: SettingsIcon },
+  { label: "How it works", href: "#how-it-works", icon: ActivityIcon },
+  { label: "Status styles", href: "#status-styles", icon: SettingsIcon },
 ];

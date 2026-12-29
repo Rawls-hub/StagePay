@@ -9,6 +9,18 @@ deliverables. If either side wants to change the scope, both sides must approve
 the change. Every approved change is recorded on-chain, so both parties have a
 clear, shared record of what was agreed and when.
 
+## Start here
+
+- **Judges:** [Judge walkthrough](docs/judge-walkthrough.md) — a 5-minute guide
+  to check Agreement #3 and the release transaction without developer help.
+- **Demo video:** `submission-assets/video/StagePay-demo.mp4` (88 seconds,
+  genuine app and explorer screens for Agreement #3).
+- **Submission package:** [submission-assets/SUBMISSION.md](submission-assets/SUBMISSION.md).
+- **Innovation and market analysis:** [docs/innovation-and-market.md](docs/innovation-and-market.md).
+- **Internal security review:** [docs/security-review.md](docs/security-review.md).
+- **Testing report:** [docs/testing-report.md](docs/testing-report.md).
+- **Architecture and workflows:** [docs/architecture-and-user-workflow.md](docs/architecture-and-user-workflow.md).
+
 ## Architecture and technology stack
 
 | Layer | Technology |
@@ -25,9 +37,11 @@ StagePay/
 ├── contracts/          Soroban contract workspace (Cargo workspace)
 │   └── contracts/
 │       └── stagepay/   StagePay Soroban contract
-├── docs/               Project documentation
+├── docs/               Architecture, judge guide, innovation/market, security, testing
 ├── frontend/           Next.js app
+├── submission-assets/  Submission package, screenshots, demo video
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
@@ -74,6 +88,8 @@ placeholders):
    ```
 4. Open the app in a browser. Read-only views work without a wallet. Connect
    Freighter on Stellar Testnet to sign transactions.
+5. To see the verified Testnet agreement, open the Agreement workspace, type
+   `3` in "Import agreement ID", click "Import", and select agreement `3`.
 
 To build and test the contract, see [Smart contract](#smart-contract).
 
@@ -216,6 +232,42 @@ State read from the contract after the release:
 Other flows (auto-release, expired refund, cancellation, and disputes) have
 automated tests but were not run with real Testnet transactions.
 
+## Demo video and screenshots
+
+- Video: `submission-assets/video/StagePay-demo.mp4` — 88 seconds, 1920x1080,
+  30 fps, H.264 + AAC. It shows the real app with Agreement #3 and real
+  Stellar Expert pages for the release transaction and contract balance. It is
+  a read-only walkthrough; no new transactions were sent for the video. The
+  plan and script are in `submission-assets/video/brag-plan.md`.
+- Screenshots: `submission-assets/screenshots-final/` — seven genuine
+  1920x1080 PNGs from the running app and Stellar Expert:
+  `01-overview.png`, `02-create-agreement.png`,
+  `03-workspace-agreement-3.png`, `04-agreement-3-accounting.png`,
+  `05-agreement-3-milestones.png`, `06-stellar-expert-release-tx.png`, and
+  `07-stellar-expert-contract.png`.
+
+## Tests and checks
+
+Run on December 29, 2026 with Node v26.13.1 and Cargo 1.100.1:
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Frontend tests | `cd frontend && npx vitest run` | 41 files, 736 tests passed |
+| TypeScript | `cd frontend && npx tsc --noEmit` | exit 0 |
+| Production build | `cd frontend && npm run build` | exit 0 |
+| Contract tests | `cd contracts && cargo test` | 145 tests passed |
+
+See [docs/testing-report.md](docs/testing-report.md) for details.
+
+## Documentation
+
+- [Judge walkthrough](docs/judge-walkthrough.md)
+- [Architecture and user workflow](docs/architecture-and-user-workflow.md)
+- [Innovation narrative and market analysis](docs/innovation-and-market.md)
+- [Internal security review](docs/security-review.md)
+- [Testing report](docs/testing-report.md)
+- [Submission package](submission-assets/SUBMISSION.md)
+
 ## Contract behavior and security notes
 
 - Token and network validation: the constructor accepts only the official
@@ -258,17 +310,23 @@ automated tests but were not run with real Testnet transactions.
 ## Known limitations
 
 - Testnet only. The contract constructor rejects non-Testnet network IDs and
-  non-official XLM SAC addresses.
+  non-official XLM SAC addresses. Escrow is in XLM only; its fiat value can
+  change while funds are held.
 - Freighter wallet required for all state-changing flows.
-- Scope change UI and mutual dispute resolution UI are not implemented.
+- Scope change UI and mutual dispute resolution UI are not implemented; those
+  functions exist in the contract and pass unit tests.
 - Local transaction history is not implemented. Transaction status and hash are
   shown only for the current action.
-- Overview dashboard numbers are illustrative sample data, not live contract
-  state.
+- The four overview summary cards are clearly labelled sample data, not live
+  contract state. The agreement workspace and accounting read live contract
+  data.
 - Pending-recovery state is tab-local; it can be lost on refresh/close.
-- The Agreement A lifecycle (create, accept, fund, submit, revision request,
+- The Agreement #3 lifecycle (create, accept, fund, submit, revision request,
   resubmit, approve and release) was verified on Stellar Testnet (see
   [Stellar Testnet verification](#stellar-testnet-verification)). Auto-release,
   expired refund, cancellation, and dispute flows have automated test coverage
   but were not run with real Testnet transactions.
-- No admin, pause, or upgrade path exists in the contract.
+- No independent security audit has been performed. See
+  [docs/security-review.md](docs/security-review.md).
+- No hosted live link; the app runs locally. No admin, pause, or upgrade path
+  exists in the contract.

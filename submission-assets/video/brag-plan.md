@@ -1,120 +1,114 @@
-# StagePay demo video plan (brag-slim manual workflow)
+# StagePay demo video plan (v2 — Agreement #3 verified lifecycle)
 
 Status: produced. Final video is in this folder.
 
 ## Video metadata
 
 - Product: StagePay
-- Purpose: milestone-based escrow for freelancers and clients
+- Purpose: milestone escrow for freelancers and clients on Stellar Testnet
 - Network shown: Stellar Testnet
-- Format: landscape, 1920×1080, 30fps, 20.0 seconds
+- Format: landscape, 1920x1080, 30 fps, 88.2 seconds
 - Container/codec: MP4, H.264 (High), yuv420p
-- Audio: professional voiceover + subtle instrumental background music
-- Tone: modern, polished, confident, professional
-- Narration voice: Bella (professional American woman)
-- Audio mix: voiceover at full level; music at 32% with sidechain ducking under the voice, plus a short fade-in and fade-out
+- Audio: voiceover (Bella) + subtle instrumental music, ducked under the voice
 - Output: `StagePay-demo.mp4`
-- Poster: `StagePay-demo-poster.jpg` (frame 0 of the video)
+- Poster: `StagePay-demo-poster.jpg` (frame at 0.5 s, opening title card)
+- Previous 20-second Agreement #2 video is replaced by this version.
 
-## Narration script
+## What is real in this video
 
-"Freelance work deserves payment you can trust. Meet StagePay, a milestone-based escrow platform built on Stellar. Create agreements, define milestones. Track your agreements on-chain. Review real milestone details and status. StagePay. Building trust into freelance payments."
+- All app screens were captured from the running StagePay frontend
+  (`http://127.0.0.1:63731`) on December 29, 2026. Agreement #3 was imported by
+  ID through the real Import form before capture.
+- Agreement #3 data shown is read live from the deployed Testnet contract:
+  Active; Client `GCDF77...I33R`; Freelancer `GCHEIM...BSH2`; Resolver
+  `GA6PHN...MFIJ`; total 1 XLM; deposited 1 XLM; released 0.5 XLM; Milestone 1
+  Released with 1 revision; Milestone 2 Pending at 0.5 XLM; escrow accounting
+  0.5 XLM escrow balance, 0.5 XLM released total, 0.5 XLM outstanding
+  obligations.
+- Stellar Expert screens are genuine captures of:
+  - release transaction `281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f`
+    (Successful, ledger 6502479, `approve_milestone(3, 0)`), and
+  - contract `CBX3GWSTSKUXKVY4T3BWBTJJ637U7FS2X2PKGNXLOA6QTA2VQRA5UDKB`
+    (0.5 XLM balance and full Agreement #3 call history).
+- The evidence table lists the seven Agreement #3 transaction hashes verified
+  earlier via Soroban RPC and Horizon. All statuses are `SUCCESS`.
+- The four overview cards in the opening app screen are clearly labelled sample
+  data by the app itself.
+- No wallet was connected. No transaction was signed or sent for this video.
+  The video states: "Read-only walkthrough of real Stellar Testnet data. No new
+  transactions were sent for this video."
 
-Timing:
-- 0.00–2.80s: Freelance work deserves payment you can trust.
-- 3.04–7.84s: Meet StagePay, a milestone-based escrow platform built on Stellar.
-- 8.08–10.60s: Create agreements, define milestones.
-- 10.80–12.68s: Track your agreements on-chain.
-- 12.88–15.88s: Review real milestone details and status.
-- 16.16–19.68s: StagePay. Building trust into freelance payments.
+## Voiceover script
 
-## Source material
+"Freelance work often starts with trust, and ends with a payment dispute.
+StagePay puts the money in escrow on Stellar, and releases it milestone by
+milestone.
 
-- Genuine StagePay UI captured at 1920×1080 from the running local frontend:
-  - `work/ui-overview.png`
-  - `work/ui-create.png`
-  - `work/ui-agreements.png`
-  - `work/ui-milestone-zoom.png`
-- Existing approved screenshots in `submission-assets/screenshots/` were used as references only. They were not modified.
-- StagePay design tokens and components from the app (canvas #f4f1e8, ink #172033, sidebar #111a2b, emerald #1f6b52, display serif, sans UI font).
+This is the working app. The agreement workspace reads live data from a
+Soroban contract on Stellar Testnet. This is Agreement number three, created by
+the client and accepted by the freelancer.
 
-## Accuracy rules (held in the final video)
+The client funded one XLM: two milestones of half an XLM each. Milestone one
+went through a revision loop. The freelancer submitted a work hash, the client
+requested one revision, and the freelancer resubmitted with a new hash.
 
-- Creating an agreement does not deposit or lock XLM. The caption states: "No XLM deposit or lock at creation."
-- The updated frontend includes acceptance, funding, milestone submission and revision requests, client approval, auto-release, expired refunds, cancellation, dispute opening, resolver resolution, and always-visible accounting. The video shows the updated read-only workspace and accounting, but it does not show or invent transaction confirmations, wallet connection, or signatures.
-- Dashboard figures are clearly labeled as illustrative sample data in both the app UI and the caption ("Illustrative sample data / Sample overview figures — not on-chain data").
-- Agreement #2 is real read-only contract data on Stellar Testnet: Created, client GCDF77...I33R, freelancer GCHEIM...BSH2, resolver GA6PHN...MFIJ, total 1 XLM, deposited 0 XLM, released 0 XLM.
-- Milestone 1 is real data: Pending, 1 XLM, deadline 30 Dec 2026, revisions 0, deliverable hash 9f86d08188...b0f00a08.
-- No transaction confirmations, wallet connection, or signature are shown or invented.
+When the client approved, the contract released exactly zero point five XLM to
+the freelancer. On Stellar Expert, the release transaction is successful, in
+ledger six five zero two four seven nine, calling approve milestone on the
+contract.
+
+After release, Milestone one is Released with one revision. Milestone two is
+still Pending. Accounting shows zero point five XLM released, and zero point
+five XLM still in escrow. The contract page confirms the same balance.
+
+You can check it yourself. Clone the repository, follow the README, and import
+agreement ID three. Reading needs no wallet. Freighter on Testnet signs each
+action. All seven transaction hashes are in the README.
+
+StagePay. Milestone escrow with clear revision, refund, and dispute rules,
+enforced on Stellar."
+
+Audio notes: generated voiceover was 94.2 s; speed adjusted to 1.07x with
+FFmpeg `atempo` for an 88.0 s narration. Music was generated at 92 s and mixed
+at low level with sidechain ducking under the voice and fade in/out.
 
 ## Storyboard and timing
 
-Total: 20.0 seconds. Scene boundaries match the voiceover.
-
-| # | Scene | Start | End | Duration | Visual |
-|---|---|---|---|---|---|
-| 1 | Opening | 0.0s | 3.0s | 3.0s | StagePay wordmark, tagline, Stellar Testnet |
-| 2 | Dashboard overview | 3.0s | 7.4s | 4.4s | Real Overview UI with sample-data disclaimer |
-| 3 | Create agreement | 7.4s | 10.8s | 3.4s | Real Create Agreement UI with wallet requirement |
-| 4 | Agreement workspace | 10.8s | 13.0s | 2.2s | Real Agreement #2 workspace data and accounting card |
-| 5 | Milestone details | 13.0s | 16.2s | 3.2s | Real Milestone 1 detail card with revision and hash fields |
-| 6 | Closing | 16.2s | 20.0s | 3.8s | Wordmark, tagline, GitHub repository URL |
-
-### Scene 1 — Opening (0.0–3.0s)
-
-- StagePay wordmark, tagline "Milestone-based escrow for freelancers and clients.", and "Stellar Testnet".
-- Slow, soft push-in. Frame 0 is fully settled and used as the poster.
-
-### Scene 2 — Dashboard overview (3.0–7.4s)
-
-- Genuine Overview UI with the "Illustrative sample data" badge and "Preview only" card visible.
-- Caption: "Dashboard / Illustrative sample data / Sample overview figures — not on-chain data."
-- Soft zoom-in and crossfade.
-
-### Scene 3 — Create agreement (7.4–10.8s)
-
-- Genuine Create Agreement form with fields and the "Wallet required" notice.
-- Caption: "Create agreement / Freighter wallet required / No XLM deposit or lock at creation."
-- The disabled Create agreement button is not clicked. No submission or signature.
-
-### Scene 4 — Agreement workspace (10.8–13.0s)
-
-- Updated genuine workspace showing the imported Agreement #2 with parties, 1 XLM total, 0 deposited/released, and the live escrow accounting card.
-- Caption: "Agreement workspace / Agreement #2 / Live read-only data and escrow accounting on Stellar Testnet."
-
-### Scene 5 — Milestone details (13.0–16.2s)
-
-- Updated genuine Milestone 1 detail card: Pending, 1 XLM, deadline 30 Dec 2026, revisions 0, submission and feedback hash fields, deliverable hash.
-- Caption: "Milestone details / Milestone 1 — Pending / 1 XLM · deadline 30 Dec 2026 · revisions and hashes on-chain."
-
-### Scene 6 — Closing (16.2–20.0s)
-
-- StagePay wordmark, "Building trust into freelance payments.", GitHub pill "github.com/Rawls-hub/StagePay", and "Milestone-based escrow on Stellar Testnet".
-- Gentle entrance and fade out.
+| # | Time | Scene | Visual | Caption |
+| --- | --- | --- | --- | --- |
+| 1 | 0.0–9.8 | Opening | Title card | StagePay, tagline, Stellar Testnet, Agreement #3 summary line |
+| 2 | 9.8–21.6 | Working app | Genuine Agreement #3 workspace | Read live from Soroban contract; parties, 1 XLM deposited, 0.5 XLM released, 0.5 XLM in escrow |
+| 3a | 21.6–29.0 | Milestone 1 revision | Genuine Milestone 1 and 2 cards | Submitted → revision requested → resubmitted; hashes; Milestone 2 Pending |
+| 3b | 29.0–36.3 | Contract history | Stellar Expert contract page | Every lifecycle step is a real Testnet transaction |
+| 4 | 36.3–52.0 | Release proof | Stellar Expert release transaction | `approve_milestone(3, 0)` Successful, ledger 6502479, 0.5 XLM released |
+| 5a | 52.0–59.0 | Contract balance | Stellar Expert contract page | Contract balance 0.5 XLM remaining |
+| 5b | 59.0–67.5 | Accounting | Genuine accounting and milestone cards | 0.5 XLM released, 0.5 XLM still in escrow |
+| 6a | 67.5–72.5 | Run locally | Genuine Create agreement screen | Clone repo, follow README; env copy, install, run commands |
+| 6b | 72.5–77.0 | Import ID 3 | Genuine workspace with Import hint | Import agreement ID 3; no wallet to read; Freighter signs |
+| 6c | 77.0–81.3 | Evidence table | Seven verified transaction hashes | Read-only walkthrough; no new transactions sent |
+| 7 | 81.3–88.2 | Closing | Title card | Rules enforced on Stellar; GitHub repo; contract ID |
 
 ## Production notes
 
-- Built manually with the brag-slim single-file instructions.
-- Frames rendered in headless Chrome from a deterministic HTML/CSS timeline, using the real UI captures.
-- Encoded with FFmpeg at 30fps, 1920×1080, H.264, yuv420p, AAC 48kHz mono.
-- Voiceover: generated with the Freebuff sound tool (Bella).
-- Music: generated with the Freebuff sound tool (subtle modern instrumental).
-- No additional software was installed.
-- Existing screenshots were not modified.
-- No StagePay source files were changed.
-- No wallet was connected. No transaction was signed or submitted.
+- Built with a deterministic HTML/CSS timeline (`work/video-v2.html`), rendered
+  frame by frame in headless Chrome (`work/render-v2.mjs`), encoded with FFmpeg.
+- App and explorer capture scripts: `work/capture-v2.mjs` and
+  `work/capture-explorer.mjs`.
+- Source images are in `work/`: `v2-overview.png`, `v2-create.png`,
+  `v2-workspace.png`, `v2-accounting.png`, `v2-milestones.png`,
+  `ui-stellar-expert-tx.png`, `ui-stellar-expert-contract.png`.
+- Audio: `work/voiceover-v2.mp3` and `work/music-v2.mp3`.
+- Final screenshots are in `submission-assets/screenshots-final/`.
+- No StagePay source file was modified to make the video. No wallet was
+  connected. No transaction was signed or submitted.
 
 ## Verification
 
-- Duration: 20.000s.
-- Resolution: 1920×1080.
-- Frame rate: 30fps.
-- Frame count: 600.
-- Video codec: H.264 High, yuv420p.
-- Audio: AAC, 48kHz, mono, 20.0s; mean -20.5 dB, max -1.7 dB.
-- Music is audible in the narration gaps (pause at 10.6s: about -37 dB mean) and ducks under the voice.
-- Decode check: passed.
-- Poster: valid JPEG, 1920×1080.
+- Duration, resolution, frame rate, codecs, audio levels and poster were
+  checked with FFprobe and frame inspection after encoding.
+- Decode check: `ffmpeg -v error -i StagePay-demo.mp4 -f null -`.
+- Stills were inspected before the full render for text readability and
+  accuracy.
 
 ## Output files
 
@@ -122,4 +116,4 @@ Total: 20.0 seconds. Scene boundaries match the voiceover.
 - `StagePay/submission-assets/video/StagePay-demo-poster.jpg`
 - `StagePay/submission-assets/video/brag-plan.md`
 - `StagePay/submission-assets/video/share-copy.txt`
-- Intermediates and scripts: `StagePay/submission-assets/video/work/`
+- Sources and scripts: `StagePay/submission-assets/video/work/`

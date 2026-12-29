@@ -213,9 +213,20 @@ export function AgreementDetail({ selectedId }: AgreementDetailProps) {
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle>Agreement {agreement.id}</CardTitle>
-            <Badge tone={agreementStatusTone[agreement.status] ?? "neutral"}>
-              {agreement.status}
-            </Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={agreementStatusTone[agreement.status] ?? "neutral"}>
+                {agreement.status}
+              </Badge>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void refreshAfterTransaction()}
+                disabled={details.isLoading || accountingState.isLoading}
+              >
+                Refresh
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent>

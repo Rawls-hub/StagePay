@@ -43,14 +43,21 @@ client components. Key modules:
 
 - `src/app/page.tsx`: home page. It creates one shared agreement workspace
   instance and passes it to both the agreement workspace and the create
-  agreement components.
-- `src/components/agreements/`: agreement list, detail view, workspace, and
-  create-agreement form.
+  agreement components. It also shows a "How it works" guide and the milestone
+  status reference.
+- `src/components/agreements/`: agreement list, detail view (with a Refresh
+  control), workspace, create-agreement form, milestone actions,
+  cancel actions, and dispute resolution.
 - `src/components/layout/`: app shell, navigation, wallet placeholder.
 - `src/hooks/`: wallet state, agreement workspace state, agreement details,
-  create-agreement flow.
+  accounting, create-agreement flow, and one hook per lifecycle action
+  (accept, fund, submit, request revision, approve, auto-release, refund,
+  cancel, dispute).
 - `src/services/`: Soroban RPC calls, agreement discovery, storage, sync,
-  pending-transaction recovery, wallet, transactions.
+  pending-transaction recovery, wallet, transaction submission, and one
+  service per lifecycle action.
+- `src/lib/`: XLM/stroop conversion, byte32 hex checks, contract rule constants,
+  formatting, and Stellar configuration validation.
 - `src/types/`: contract and discovery types.
 
 State is managed with React hooks and a React context for the wallet. Agreement
@@ -243,10 +250,9 @@ funding is allowed until the total is deposited.
 - The overview dashboard numbers are illustrative sample data, not live
   contract state.
 - Pending-recovery state is tab-local and can be lost on refresh or close.
-- The core Agreement A lifecycle (create, accept, fund, submit, revision
+- The core Agreement #3 lifecycle (create, accept, fund, submit, revision
   request, resubmit, approve and release) was verified with real Testnet
-  transactions on Agreement #3. Auto-release, expired refund, cancellation,
-  and dispute flows have automated tests but were not run with real Testnet
-  transactions.
+  transactions. Auto-release, expired refund, cancellation, and dispute flows
+  have automated tests but were not run with real Testnet transactions.
 - RPC retention limits the ledger window available for event scanning.
 - No real funds are involved; Testnet XLM has no value.

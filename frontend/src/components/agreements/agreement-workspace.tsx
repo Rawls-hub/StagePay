@@ -54,7 +54,7 @@ export function AgreementWorkspace({
       <SectionHeading
         eyebrow="Agreements"
         title="Agreement workspace"
-        description="Sync discovered agreements, import an agreement ID, and inspect read-only contract data."
+        description="Sync agreements from on-chain events, or import an agreement ID. Agreement data is read live from the Stellar Testnet contract."
         action={
           <div className="flex flex-wrap items-center gap-2">
             {workspace.isPartial ? (
@@ -125,7 +125,7 @@ export function AgreementWorkspace({
                 label="Import agreement ID"
                 value={importValue}
                 onChange={(event) => setImportValue(event.target.value)}
-                placeholder="e.g. 7"
+                placeholder="e.g. 3"
                 disabled={workspace.isBusy}
               />
               <div className="flex items-end">
@@ -139,6 +139,11 @@ export function AgreementWorkspace({
                 </Button>
               </div>
             </div>
+
+            <p className="text-xs leading-5 text-ink-muted">
+              Try the verified demo: import ID <span className="font-mono font-semibold text-ink">3</span>{" "}
+              to view Agreement #3 (Milestone 1 Released, 0.5 XLM in escrow).
+            </p>
 
             {workspace.lastResult?.status === "invalid_id" ? (
               <p className="text-xs text-danger">{workspace.lastResult.message}</p>

@@ -76,7 +76,7 @@ export function AppShell({ children }: AppShellProps) {
 
         <div className="mt-5 flex items-start gap-2.5 border-t border-white/10 px-2 pt-5 text-xs leading-5 text-sidebar-muted">
           <ShieldIcon className="mt-0.5 size-4 text-emerald-light" />
-          <p>Sample workspace. No wallet or contract data is connected.</p>
+          <p>Stellar Testnet only. Agreement data is read live from the deployed contract.</p>
         </div>
       </aside>
 
@@ -128,8 +128,8 @@ export function AppShell({ children }: AppShellProps) {
 
         <footer className="border-t border-line px-4 py-5 text-xs leading-5 text-ink-muted sm:px-6 lg:px-10">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <p>StagePay frontend foundation preview.</p>
-            <p>All names, amounts, and statuses are illustrative sample data.</p>
+            <p>StagePay · Milestone escrow on Stellar Testnet.</p>
+            <p>Overview cards are sample data. Agreement data is read live from the contract.</p>
           </div>
         </footer>
       </div>
