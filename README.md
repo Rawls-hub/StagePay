@@ -25,7 +25,7 @@ StagePay/
 ├── contracts/          Soroban contract workspace (Cargo workspace)
 │   └── contracts/
 │       └── stagepay/   StagePay Soroban contract
-├── docs/               Project documentation (currently empty)
+├── docs/               Project documentation
 ├── frontend/           Next.js app
 ├── .gitignore
 └── README.md
@@ -55,6 +55,27 @@ placeholders):
 - `NEXT_PUBLIC_STELLAR_RPC_URL` — Soroban RPC endpoint (Testnet).
 - `NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE` — Stellar network passphrase.
 - `NEXT_PUBLIC_XLM_SAC_ID` — XLM Stellar Asset Contract ID used by the contract.
+
+## How to run
+
+1. From the repository root, copy the example environment file. It contains
+   only public Stellar Testnet values; no secrets are needed:
+   ```sh
+   cp frontend/.env.example frontend/.env.local
+   ```
+2. Install the frontend dependencies:
+   ```sh
+   cd frontend && npm install
+   ```
+3. Start the demo from the `frontend` folder. The app opens at
+   `http://localhost:3000`:
+   ```sh
+   npm run dev
+   ```
+4. Open the app in a browser. Read-only views work without a wallet. Connect
+   Freighter on Stellar Testnet to sign transactions.
+
+To build and test the contract, see [Smart contract](#smart-contract).
 
 ## Frontend
 
@@ -111,36 +132,50 @@ Frontend (implemented):
   deadlines).
 - Discover and list agreements from on-chain events, or import an agreement by
   its ID.
-- View agreement details and milestones (read-only).
-- Pending-transaction recovery: detect an unconfirmed creation, check its
-  status, and abandon local tracking after confirmation.
-- Error handling for wallet, simulation, submission, RPC, and storage failures.
+- View agreement details, milestones, and always-visible escrow accounting.
+- Accept an agreement as the freelancer.
+- Fund escrow as the client, including partial funding.
+- Submit a milestone or resubmit after a revision request with a 64-hex hash.
+- Request a revision as the client before the 3-day review deadline.
+- Approve a Submitted milestone as the client and release its payment.
+- Claim auto-release after the 3-day review period (any Testnet wallet).
+- Refund an expired Pending or RevisionRequested milestone to the client (any
+  Testnet wallet).
+- Cancel in Created or Accepted, and request, withdraw, or approve cancellation
+  in Active when all milestones are Pending and no dispute is open.
+- Open a dispute before the review deadline as either party, and resolve a
+  Disputed milestone as the resolver (Release, Refund, or Split).
+- Show transaction status and hash for pending, failed, rejected, and confirmed
+  actions.
+- Pending-transaction recovery for agreement creation.
 
-Contract-level (implemented in the Soroban contract; not all are wired into the
+Contract-level (implemented in the Soroban contract; not yet wired into the
 frontend UI):
 
-- Agreement lifecycle: create, accept, fund.
-- Milestones: submit, request revision, approve, auto-release, refund expired.
-- Cancellation: request, approve, withdraw.
 - Scope changes: propose, approve, fund, reject.
-- Disputes: open, resolve, mutual resolve.
-- Reads: get agreement, milestone, milestones, scope change, pending scope,
-  cancel request, dispute, accounting.
-
-The frontend does not currently support funding, milestone submission or
-approval, token release, refunds, disputes, cancellation, or scope changes.
-Those workflows exist at the contract level only. The frontend also does not
-currently hold or display escrow balances as live on-chain state beyond what
-the contract records.
+- Mutual dispute resolution (`resolve_dispute_mutual`) needs both party
+  signatures.
+- Reads for scope changes and pending scope.
 
 ## User workflow
 
 1. Connect a Freighter wallet on Stellar Testnet.
-2. Fill in the create-agreement form and submit; Freighter signs the transaction.
-3. If the transaction is pending, use "Check status" to poll its outcome.
-4. If tracking must be dropped, use "Abandon tracking" (this does not cancel the
-   on-chain transaction).
-5. Sync the agreement workspace or import an agreement ID to view details.
+2. Create an agreement, or sync/import an existing agreement ID.
+3. The freelancer accepts the agreement.
+4. The client funds the escrow. Partial funding is allowed; the agreement
+   becomes Active when fully funded.
+5. The freelancer submits each milestone before its deadline. The client can
+   request a revision before the 3-day review deadline (up to 3 revisions).
+6. The client approves a Submitted milestone to release payment. After the
+   3-day review period, anyone can claim auto-release. After a passed deadline,
+   anyone can refund an unsubmitted milestone to the client.
+7. Before funding starts, either party can cancel. In Active, either party can
+   request cancellation while all milestones are Pending and no dispute is
+   open; the other party must approve it.
+8. Either party can open a dispute on a Submitted milestone before the review
+   deadline. The resolver resolves it with Release, Refund, or Split.
+9. Refresh the detail view to read the latest agreement, milestone, and
+   accounting state.
 
 ## Stellar Testnet contract
 
@@ -150,6 +185,36 @@ the contract records.
 - Network passphrase: `Test SDF Network ; September 2015`.
 - XLM Stellar Asset Contract ID:
   `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`.
+
+## Stellar Testnet verification
+
+The core escrow lifecycle was run with real Stellar Testnet transactions on
+Agreement #3 (2 milestones of 0.5 XLM each, total 1 XLM). The Client,
+Freelancer, and Resolver roles used separate Testnet accounts. All seven
+transactions succeeded. You can check each hash on a Stellar Testnet explorer
+or with Soroban RPC `getTransaction`.
+
+| Step | Caller | Transaction hash | Ledger |
+| --- | --- | --- | --- |
+| Create agreement | Client | `e4d0abac3b23689022feda27720cd42e25c37df09fb6e078aad5f1f3544ea7ea` | 6502197 |
+| Accept agreement | Freelancer | `e6e54ca2841ed10318fb6d8594157738c336ae316ba36bce0458880b45a8e2b5` | 6502278 |
+| Fund 1 XLM | Client | `aca5611f04da545caf7a1a502f3ef7c3be0e063302fd17ec86672162e1373a32` | 6502331 |
+| Submit Milestone 1 (first hash) | Freelancer | `38efd47e437838717d34b0703f835a1cb6d3983bbf41503de4258b3a5e300703` | 6502377 |
+| Request revision on Milestone 1 | Client | `3f212599f724d86605b65a4bb11d352002db85e7fa404100f7269435f1c61874` | 6502414 |
+| Resubmit Milestone 1 (new hash) | Freelancer | `9a225a2acd5002ba87b05b8dc1be23847d2f9f2eea731ed5e695147b6802c432` | 6502465 |
+| Approve Milestone 1 and release 0.5 XLM | Client | `281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f` | 6502479 |
+
+State read from the contract after the release:
+
+- Agreement #3: `Active`.
+- Milestone 1: `Released`, revision count `1`.
+- Milestone 2: `Pending`, `0.5 XLM`.
+- Released total: `0.5 XLM`. Escrow balance: `0.5 XLM`.
+- The release transaction moved exactly `5000000` stroops (0.5 XLM) from the
+  contract to the Freelancer account.
+
+Other flows (auto-release, expired refund, cancellation, and disputes) have
+automated tests but were not run with real Testnet transactions.
 
 ## Contract behavior and security notes
 
@@ -176,11 +241,13 @@ the contract records.
   its target milestones was submitted or refunded while awaiting funding) does
   not block new proposals. Proposing a new change automatically rejects a stale
   pending proposal.
-- Deadlines and permissionless calls: `claim_auto_release` and
-  `refund_expired_milestone` can be called by anyone, but always pay the stored
-  freelancer or client. After a milestone deadline passes, anyone can refund the
-  client for an unsubmitted milestone, so freelancers should submit before the
-  deadline.
+- Deadlines and permissionless calls: `claim_auto_release` can be called by
+  anyone after the 3-day review period and pays the stored freelancer.
+  `refund_expired_milestone` can be called by anyone strictly after the
+  milestone deadline for a Pending or RevisionRequested milestone and pays the
+  stored client. Freelancers should submit before the deadline.
+- Approval: the client approves Submitted milestones. The resolver resolves
+  disputes and does not approve milestones.
 - Accounting: `get_accounting` returns per-agreement `escrow_balance` and
   `contract_token_balance`, where `contract_token_balance` is the token balance
   of the whole contract across all agreements, not one agreement's escrow.
@@ -192,11 +259,16 @@ the contract records.
 
 - Testnet only. The contract constructor rejects non-Testnet network IDs and
   non-official XLM SAC addresses.
-- Freighter wallet required for the create-agreement flow.
-- The frontend is create + read-only; funding, approval, refunds, disputes,
-  cancellation, and scope changes are contract-level only.
+- Freighter wallet required for all state-changing flows.
+- Scope change UI and mutual dispute resolution UI are not implemented.
+- Local transaction history is not implemented. Transaction status and hash are
+  shown only for the current action.
 - Overview dashboard numbers are illustrative sample data, not live contract
   state.
 - Pending-recovery state is tab-local; it can be lost on refresh/close.
-- Mobile layout of pending/recovery/abandon flows was not browser-verified.
+- The Agreement A lifecycle (create, accept, fund, submit, revision request,
+  resubmit, approve and release) was verified on Stellar Testnet (see
+  [Stellar Testnet verification](#stellar-testnet-verification)). Auto-release,
+  expired refund, cancellation, and dispute flows have automated test coverage
+  but were not run with real Testnet transactions.
 - No admin, pause, or upgrade path exists in the contract.

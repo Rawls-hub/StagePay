@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>StagePay demo</title>
+<style>
+  :root {
+    --canvas: #f4f1e8;
+    --surface: #fbfaf6;
+    --ink: #172033;
+    --muted: #5b6270;
+    --sidebar: #111a2b;
+    --emerald: #1f6b52;
+    --emerald-light: #8fd5b8;
+    --display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 1920px; height: 1080px;
+    overflow: hidden;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--canvas); }
+  .scene {
+    position: absolute; inset: 0;
+    width: 1920px; height: 1080px;
+    opacity: 0;
+    overflow: hidden;
+  }
+  .ui {
+    position: absolute; inset: 0;
+    width: 1920px; height: 1080px;
+    display: block;
+    will-change: transform;
+  }
+  .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(17,26,43,0) 55%, rgba(17,26,43,0.10) 100%);
+    pointer-events: none;
+  }
+  .scrim {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 320px;
+    background: linear-gradient(to top, rgba(17,26,43,0.97) 0%, rgba(17,26,43,0.88) 38%, rgba(17,26,43,0.45) 70%, rgba(17,26,43,0) 100%);
+    pointer-events: none;
+  }
+  .caption {
+    position: absolute; left: 72px; bottom: 56px;
+    max-width: 1500px;
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+  .caption.wide { left: 340px; }
+  .caption .eyebrow {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--emerald-light);
+    margin-bottom: 14px;
+  }
+  .caption .primary {
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+    color: #ffffff;
+  }
+  .caption .secondary {
+    margin-top: 12px;
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: rgba(255,255,255,0.80);
+  }
+
+  /* Title scenes */
+  .title-scene {
+    background:
+      radial-gradient(circle at 50% 38%, rgba(31,107,82,0.12), rgba(31,107,82,0) 58%),
+      var(--canvas);
+  }
+  .title-wrap {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 0 120px;
+  }
+  .wordmark-row { display: flex; align-items: center; gap: 28px; will-change: opacity, transform; }
+  .mark {
+    width: 104px; height: 104px;
+    border-radius: 26px;
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 18px 40px -22px rgba(23,32,51,0.55);
+  }
+  .mark .bars { display: flex; flex-direction: column; gap: 10px; }
+  .mark .bar { height: 10px; border-radius: 999px; display: block; }
+  .mark .bar.b1 { width: 52px; background: var(--emerald-light); }
+  .mark .bar.b2 { width: 40px; background: rgba(255,255,255,0.88); }
+  .mark .bar.b3 { width: 28px; background: rgba(255,255,255,0.52); }
+  .wordmark {
+    font-family: var(--display);
+    font-size: 112px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .tagline {
+    margin-top: 44px;
+    font-size: 40px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: var(--muted);
+    max-width: 1150px;
+    line-height: 1.25;
+    will-change: opacity, transform;
+  }
+  .kicker {
+    margin-top: 38px;
+    display: inline-flex; align-items: center; gap: 14px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--emerald);
+    will-change: opacity;
+  }
+  .kicker .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--emerald); display: inline-block; }
+
+  .wordmark-row.small { gap: 20px; }
+  .wordmark-row.small .mark { width: 76px; height: 76px; border-radius: 19px; }
+  .wordmark-row.small .mark .bars { gap: 7px; }
+  .wordmark-row.small .mark .bar { height: 8px; }
+  .wordmark-row.small .mark .bar.b1 { width: 38px; }
+  .wordmark-row.small .mark .bar.b2 { width: 29px; }
+  .wordmark-row.small .mark .bar.b3 { width: 20px; }
+  .wordmark-row.small .wordmark { font-size: 76px; }
+  .closing-line {
+    margin-top: 38px;
+    font-family: var(--display);
+    font-size: 62px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    color: var(--ink);
+    max-width: 1300px;
+    will-change: opacity, transform;
+  }
+  .repo-pill {
+    margin-top: 40px;
+    display: inline-flex; align-items: center; gap: 18px;
+    background: var(--sidebar);
+    color: #ffffff;
+    padding: 20px 34px;
+    border-radius: 18px;
+    box-shadow: 0 22px 50px -26px rgba(17,26,43,0.65);
+    will-change: opacity, transform;
+  }
+  .repo-pill .repo-label {
+    font-size: 16px; font-weight: 700; letter-spacing: 0.2em;
+    color: var(--emerald-light); text-transform: uppercase;
+  }
+  .repo-pill .repo-url {
+    font-size: 30px; font-weight: 600; letter-spacing: -0.005em;
+    color: #ffffff;
+  }
+  .closing-sub {
+    margin-top: 30px;
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    will-change: opacity;
+  }
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- Scene 1: Opening -->
+  <div class="scene title-scene" id="s1">
+    <div class="title-wrap">
+      <div class="wordmark-row" id="t1mark">
+        <div class="mark" aria-hidden="true">
+          <div class="bars">
+            <span class="bar b1"></span>
+            <span class="bar b2"></span>
+            <span class="bar b3"></span>
+          </div>
+        </div>
+        <div class="wordmark">StagePay</div>
+      </div>
+      <div class="tagline" id="t1tag">Milestone-based escrow for freelancers and clients.</div>
+      <div class="kicker" id="t1kick"><span class="dot"></span>Stellar Testnet</div>
+    </div>
+  </div>
+
+  <!-- Scene 2: Dashboard overview -->
+  <div class="scene" id="s2">
+    <img class="ui" id="img2" src="ui-overview.png" alt="" />
+    <div class="vignette"></div>
+    <div class="scrim"></div>
+    <div class="caption wide" id="cap2">
+      <div class="eyebrow">Dashboard</div>
+      <div class="primary">Illustrative sample data</div>
+      <div class="secondary">Sample overview figures &mdash; not on-chain data.</div>
+    </div>
+  </div>
+
+  <!-- Scene 3: Create agreement -->
+  <div class="scene" id="s3">
+    <img class="ui" id="img3" src="ui-create.png" alt="" />
+    <div class="vignette"></div>
+    <div class="scrim"></div>
+    <div class="caption wide" id="cap3">
+      <div class="eyebrow">Create agreement</div>
+      <div class="primary">Freighter wallet required</div>
+      <div class="secondary">No XLM deposit or lock at creation.</div>
+    </div>
+  </div>
+
+  <!-- Scene 4: Agreement workspace -->
+  <div class="scene" id="s4">
+    <img class="ui" id="img4" src="ui-agreements.png" alt="" />
+    <div class="vignette"></div>
+    <div class="scrim"></div>
+    <div class="caption wide" id="cap4">
+      <div class="eyebrow">Agreement workspace</div>
+      <div class="primary">Agreement #2</div>
+      <div class="secondary">Live read-only data and escrow accounting on Stellar Testnet.</div>
+    </div>
+  </div>
+
+  <!-- Scene 5: Milestone details -->
+  <div class="scene" id="s5">
+    <img class="ui" id="img5" src="ui-milestone-zoom.png" alt="" />
+    <div class="vignette"></div>
+    <div class="scrim"></div>
+    <div class="caption" id="cap5">
+      <div class="eyebrow">Milestone details</div>
+      <div class="primary">Milestone 1 &mdash; Pending</div>
+      <div class="secondary">1 XLM &middot; deadline 30 Dec 2026 &middot; revisions and hashes on-chain</div>
+    </div>
+  </div>
+
+  <!-- Scene 6: Closing -->
+  <div class="scene title-scene" id="s6">
+    <div class="title-wrap">
+      <div class="wordmark-row small" id="t6mark">
+        <div class="mark" aria-hidden="true">
+          <div class="bars">
+            <span class="bar b1"></span>
+            <span class="bar b2"></span>
+            <span class="bar b3"></span>
+          </div>
+        </div>
+        <div class="wordmark">StagePay</div>
+      </div>
+      <div class="closing-line" id="t6line">Building trust into freelance payments.</div>
+      <div class="repo-pill" id="t6repo">
+        <span class="repo-label">GitHub</span>
+        <span class="repo-url">github.com/Rawls-hub/StagePay</span>
+      </div>
+      <div class="closing-sub" id="t6sub">Milestone-based escrow on Stellar Testnet</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  const easeInOut = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+
+  const scenes = [
+    { el: 's1', start: 0.0,  end: 3.0,  fadeIn: 0.0,  fadeOut: 0.35 },
+    { el: 's2', start: 3.0,  end: 7.4,  fadeIn: 0.35, fadeOut: 0.30, img: 'img2', cap: 'cap2', origin: '50% 40%', s0: 1.00, s1: 1.040 },
+    { el: 's3', start: 7.4,  end: 10.8, fadeIn: 0.35, fadeOut: 0.30, img: 'img3', cap: 'cap3', origin: '50% 32%', s0: 1.00, s1: 1.042 },
+    { el: 's4', start: 10.8, end: 13.0, fadeIn: 0.30, fadeOut: 0.25, img: 'img4', cap: 'cap4', origin: '60% 42%', s0: 1.00, s1: 1.042 },
+    { el: 's5', start: 13.0, end: 16.2, fadeIn: 0.35, fadeOut: 0.30, img: 'img5', cap: 'cap5', origin: '50% 50%', s0: 1.00, s1: 1.040 },
+    { el: 's6', start: 16.2, end: 20.0, fadeIn: 0.40, fadeOut: 0.40 },
+  ];
+
+  function fade(t, start, end, fin, fout) {
+    if (t < start || t > end) return 0;
+    let a = 1;
+    if (fin > 0 && t < start + fin) a = (t - start) / fin;
+    if (fout > 0 && t > end - fout) a = Math.min(a, (end - t) / fout);
+    return clamp(a, 0, 1);
+  }
+  function captionState(t, start, end) {
+    // fade in over 0.35s starting 0.15s after scene start; fade out with scene
+    const inStart = start + 0.15;
+    const inEnd = inStart + 0.38;
+    let a = clamp((t - inStart) / (inEnd - inStart), 0, 1);
+    const outStart = end - 0.30;
+    if (t > outStart) a = Math.min(a, clamp((end - t) / 0.30, 0, 1));
+    return { opacity: a, y: (1 - easeOut(a)) * 20 };
+  }
+
+  function setOpacity(id, v) { document.getElementById(id).style.opacity = v.toFixed(3); }
+
+  function render(t) {
+    // scenes
+    for (const sc of scenes) {
+      const el = document.getElementById(sc.el);
+      const op = fade(t, sc.start, sc.end, sc.fadeIn, sc.fadeOut);
+      el.style.opacity = op.toFixed(3);
+      el.style.visibility = op > 0.001 ? 'visible' : 'hidden';
+
+      if (sc.img) {
+        const img = document.getElementById(sc.img);
+        const p = clamp((t - sc.start) / (sc.end - sc.start), 0, 1);
+        const s = sc.s0 + (sc.s1 - sc.s0) * p;
+        img.style.transformOrigin = sc.origin;
+        img.style.transform = `scale(${s.toFixed(4)})`;
+      }
+      if (sc.cap) {
+        const cap = document.getElementById(sc.cap);
+        const c = captionState(t, sc.start, sc.end);
+        cap.style.opacity = c.opacity.toFixed(3);
+        cap.style.transform = `translateY(${c.y.toFixed(2)}px)`;
+      }
+    }
+
+    // Opening: settled title card with a slow, gentle push-in (frame 0 is the poster)
+    {
+      const p = clamp(t / 3.0, 0, 1);
+      const wrap = document.getElementById('s1').querySelector('.title-wrap');
+      wrap.style.transformOrigin = '50% 50%';
+      wrap.style.transform = `scale(${(1.0 + 0.03 * p).toFixed(4)})`;
+      document.getElementById('t1mark').style.opacity = '1';
+      document.getElementById('t1mark').style.transform = 'none';
+      document.getElementById('t1tag').style.opacity = '1';
+      document.getElementById('t1tag').style.transform = 'none';
+      document.getElementById('t1kick').style.opacity = '1';
+    }
+
+    // Closing animations (scene 6), local time
+    {
+      const lt = t - 16.2;
+      const m = clamp(lt / 0.5, 0, 1);
+      document.getElementById('t6mark').style.opacity = easeOut(m).toFixed(3);
+      document.getElementById('t6mark').style.transform = `scale(${(0.94 + 0.06 * easeOut(m)).toFixed(4)})`;
+      const l = clamp((lt - 0.35) / 0.5, 0, 1);
+      document.getElementById('t6line').style.opacity = easeOut(l).toFixed(3);
+      document.getElementById('t6line').style.transform = `translateY(${((1 - easeOut(l)) * 16).toFixed(2)}px)`;
+      const r = clamp((lt - 0.75) / 0.5, 0, 1);
+      document.getElementById('t6repo').style.opacity = easeOut(r).toFixed(3);
+      document.getElementById('t6repo').style.transform = `translateY(${((1 - easeOut(r)) * 16).toFixed(2)}px)`;
+      const s = clamp((lt - 1.0) / 0.5, 0, 1);
+      document.getElementById('t6sub').style.opacity = easeOut(s).toFixed(3);
+    }
+  }
+
+  window.__setTime = function(t) { render(t); return true; };
+
+  // Ready once images and fonts are loaded
+  const imgs = ['img2','img3','img4','img5'].map((id) => document.getElementById(id));
+  Promise.all(imgs.map((img) => img.complete ? Promise.resolve() : new Promise((res, rej) => { img.onload = res; img.onerror = rej; })))
+    .then(() => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()))
+    .then(() => { render(0); window.__ready = true; })
+    .catch((e) => { window.__ready = false; window.__error = String(e); });
+</script>
+</body>
+</html>

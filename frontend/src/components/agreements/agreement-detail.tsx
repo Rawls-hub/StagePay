@@ -1,11 +1,28 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
+import { useAcceptAgreement } from "@/hooks/use-accept-agreement";
+import { useAgreementAccounting } from "@/hooks/use-agreement-accounting";
 import { useAgreementDetails } from "@/hooks/use-agreement-details";
+import { useFundAgreement } from "@/hooks/use-fund-agreement";
+import { useWallet } from "@/hooks/use-wallet";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
+import { AgreementCancelActions } from "./agreement-cancel-actions";
+import { DisputeResolution } from "./dispute-resolution";
+import { MilestoneActions } from "./milestone-actions";
 import { formatTimestamp, formatXlm, shortenAddress } from "@/lib/format";
+import { stroopsToXlm, xlmToStroops } from "@/lib/xlm";
+import { isAcceptAgreementEligible } from "@/services/accept-agreement";
+import {
+  getFundingSummary,
+  isFundAgreementEligible,
+} from "@/services/fund-agreement";
 
 
 type AgreementDetailProps = {
@@ -43,8 +60,32 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+const transactionErrorTitleByType: Record<string, string> = {
+  user_rejected: "Signature request rejected",
+  wallet: "Wallet error",
+  simulation: "Simulation error",
+  submission: "Submission error",
+  not_submitted: "Transaction not submitted",
+  storage: "Storage error",
+  rpc: "RPC error",
+  config: "Configuration error",
+};
+
 export function AgreementDetail({ selectedId }: AgreementDetailProps) {
   const details = useAgreementDetails(selectedId);
+  const wallet = useWallet();
+  const accept = useAcceptAgreement();
+  const funding = useFundAgreement();
+  const accountingState = useAgreementAccounting(selectedId);
+  const [fundAmount, setFundAmount] = useState<string>("");
+  const [fundAmountTouched, setFundAmountTouched] = useState<boolean>(false);
+
+  useEffect(() => {
+    accept.reset();
+    funding.reset();
+    setFundAmount("");
+    setFundAmountTouched(false);
+  }, [selectedId, accept.reset, funding.reset]);
 
   if (selectedId === null) {
     return (
@@ -103,6 +144,68 @@ export function AgreementDetail({ selectedId }: AgreementDetailProps) {
   }
 
   const agreement = details.agreement;
+  const canAccept = isAcceptAgreementEligible(agreement, wallet);
+  const isAcceptancePending = accept.result?.status === "pending";
+  const isAcceptanceConfirmed = accept.result?.status === "confirmed";
+  const canFund = isFundAgreementEligible(agreement, wallet);
+  const isFundingPending = funding.result?.status === "pending";
+  const isFundingConfirmed = funding.result?.status === "confirmed";
+  const fundingSummary = canFund ? getFundingSummary(agreement) : null;
+  const remainingStroops = fundingSummary?.remainingAmount ?? "0";
+  const fundStroops = xlmToStroops(fundAmount);
+  const isFullyFunded = BigInt(remainingStroops) <= BigInt(0);
+  const fundingIsBusy = funding.isSubmitting || isFundingPending;
+
+  let fundAmountError: string | undefined;
+  if (canFund && fundAmountTouched) {
+    if (fundAmount.trim().length === 0) {
+      fundAmountError = "Funding amount is required.";
+    } else if (fundStroops === null) {
+      fundAmountError =
+        fundAmount.includes(".") && fundAmount.split(".")[1].length > 7
+          ? "Use at most 7 decimal places."
+          : "Enter a valid XLM amount.";
+    } else if (BigInt(fundStroops) <= BigInt(0)) {
+      fundAmountError = "Amount must be greater than zero.";
+    } else if (BigInt(fundStroops) > BigInt(remainingStroops)) {
+      fundAmountError = `Amount cannot exceed the remaining balance (${formatXlm(remainingStroops)}).`;
+    }
+  }
+
+  const fundAmountIsValid =
+    canFund &&
+    !isFullyFunded &&
+    fundStroops !== null &&
+    BigInt(fundStroops) > BigInt(0) &&
+    BigInt(fundStroops) <= BigInt(remainingStroops);
+
+  const refreshAfterTransaction = async () => {
+    await Promise.all([details.refresh(), accountingState.refresh()]);
+  };
+
+  const handleAccept = async () => {
+    if (!canAccept || accept.isSubmitting || isAcceptancePending) {
+      return;
+    }
+    const result = await accept.accept(agreement.id);
+    if (result?.status === "confirmed") {
+      await refreshAfterTransaction();
+    }
+  };
+
+  const handleFund = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFundAmountTouched(true);
+    if (!canFund || fundingIsBusy || !fundAmountIsValid || fundStroops === null) {
+      return;
+    }
+    const result = await funding.fund(agreement.id, fundStroops, agreement);
+    if (result?.status === "confirmed") {
+      setFundAmount("");
+      setFundAmountTouched(false);
+      await refreshAfterTransaction();
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -168,6 +271,310 @@ export function AgreementDetail({ selectedId }: AgreementDetailProps) {
 
       <Card>
         <CardHeader>
+          <CardTitle>Escrow accounting</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {accountingState.accounting ? (
+            <dl className="space-y-3">
+              <DetailRow
+                label="Escrow balance"
+                value={formatXlm(accountingState.accounting.escrowBalance)}
+              />
+              <DetailRow
+                label="Total deposited"
+                value={formatXlm(accountingState.accounting.totalDeposited)}
+              />
+              <DetailRow
+                label="Released total"
+                value={formatXlm(accountingState.accounting.releasedTotal)}
+              />
+              <DetailRow
+                label="Refunded total"
+                value={formatXlm(accountingState.accounting.refundedTotal)}
+              />
+              <DetailRow
+                label="Outstanding obligations"
+                value={formatXlm(
+                  accountingState.accounting.outstandingObligations,
+                )}
+              />
+            </dl>
+          ) : accountingState.error ? (
+            <p className="text-xs leading-5 text-ink-muted">
+              Escrow accounting could not be loaded: {accountingState.error}
+            </p>
+          ) : (
+            <p className="text-xs leading-5 text-ink-muted">
+              {accountingState.isLoading
+                ? "Loading escrow accounting…"
+                : "Escrow accounting is not available yet."}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {canAccept && !isAcceptanceConfirmed ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Freelancer acceptance</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm leading-6 text-ink-muted">
+              Accept this agreement as the freelancer. Freighter will ask you to
+              sign one Stellar Testnet transaction.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                onClick={() => void handleAccept()}
+                disabled={accept.isSubmitting || isAcceptancePending}
+              >
+                {accept.isSubmitting
+                  ? "Accepting agreement…"
+                  : "Accept agreement"}
+              </Button>
+            </div>
+
+            {accept.error ? (
+              <div
+                role="alert"
+                className="space-y-1 rounded-control border border-danger-border bg-danger-soft p-3 text-xs leading-5 text-danger"
+              >
+                <p className="font-semibold">
+                  {accept.errorType
+                    ? (transactionErrorTitleByType[accept.errorType] ??
+                      "Could not accept agreement")
+                    : "Could not accept agreement"}
+                </p>
+                <p>{accept.error}</p>
+                {accept.errorHash ? (
+                  <p className="break-all font-mono">
+                    Transaction hash: {accept.errorHash}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {accept.result?.status === "pending" ? (
+              <div className="space-y-1 rounded-control border border-amber-border bg-amber-soft p-3 text-xs leading-5 text-amber">
+                <p className="font-semibold">Acceptance pending</p>
+                <p>{accept.result.message}</p>
+                <p className="break-all font-mono">
+                  Transaction hash: {accept.result.hash}
+                </p>
+              </div>
+            ) : null}
+
+            {accept.result?.status === "failed" ? (
+              <div className="space-y-1 rounded-control border border-danger-border bg-danger-soft p-3 text-xs leading-5 text-danger">
+                <p className="font-semibold">Acceptance failed</p>
+                <p>{accept.result.message}</p>
+                <p className="break-all font-mono">
+                  Transaction hash: {accept.result.hash}
+                </p>
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {isAcceptanceConfirmed ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Agreement accepted</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <p className="text-ink-muted">
+              The acceptance transaction was confirmed on Stellar Testnet.
+            </p>
+            {accept.result?.status === "confirmed" ? (
+              <p className="break-all font-mono text-xs text-ink">
+                Transaction hash: {accept.result.hash}
+              </p>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {canFund && fundingSummary ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Fund escrow</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <dl className="space-y-3">
+              <DetailRow
+                label="Total agreement amount"
+                value={formatXlm(fundingSummary.totalAmount)}
+              />
+              <DetailRow
+                label="Amount deposited"
+                value={formatXlm(fundingSummary.depositedAmount)}
+              />
+              <DetailRow
+                label="Remaining to fund"
+                value={formatXlm(fundingSummary.remainingAmount)}
+              />
+              {funding.accounting ? (
+                <DetailRow
+                  label="Escrow balance"
+                  value={formatXlm(funding.accounting.escrowBalance)}
+                />
+              ) : null}
+            </dl>
+
+            <form className="space-y-3" onSubmit={handleFund} noValidate>
+              <Input
+                id="fund-amount"
+                label="Funding amount (XLM)"
+                value={fundAmount}
+                onChange={(event) => {
+                  setFundAmount(event.target.value);
+                  setFundAmountTouched(true);
+                }}
+                placeholder="e.g. 10.00"
+                inputMode="decimal"
+                disabled={fundingIsBusy || isFullyFunded}
+                error={fundAmountError}
+                hint={
+                  isFullyFunded
+                    ? "This agreement is fully funded."
+                    : `Enter up to ${formatXlm(fundingSummary.remainingAmount)}. Partial funding is allowed.`
+                }
+              />
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="submit"
+                  disabled={fundingIsBusy || !fundAmountIsValid}
+                >
+                  {funding.isSubmitting
+                    ? "Funding agreement…"
+                    : "Fund agreement"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={fundingIsBusy || isFullyFunded}
+                  onClick={() => {
+                    const remainingXlm = stroopsToXlm(
+                      fundingSummary.remainingAmount,
+                    );
+                    if (remainingXlm !== null) {
+                      setFundAmount(remainingXlm);
+                      setFundAmountTouched(true);
+                    }
+                  }}
+                >
+                  Fund remaining
+                </Button>
+              </div>
+            </form>
+
+            {funding.error ? (
+              <div
+                role="alert"
+                className="space-y-1 rounded-control border border-danger-border bg-danger-soft p-3 text-xs leading-5 text-danger"
+              >
+                <p className="font-semibold">
+                  {funding.errorType
+                    ? (transactionErrorTitleByType[funding.errorType] ??
+                      "Could not fund agreement")
+                    : "Could not fund agreement"}
+                </p>
+                <p>{funding.error}</p>
+                {funding.errorHash ? (
+                  <p className="break-all font-mono">
+                    Transaction hash: {funding.errorHash}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {funding.result?.status === "pending" ? (
+              <div className="space-y-1 rounded-control border border-amber-border bg-amber-soft p-3 text-xs leading-5 text-amber">
+                <p className="font-semibold">Funding pending</p>
+                <p>{funding.result.message}</p>
+                <p className="break-all font-mono">
+                  Transaction hash: {funding.result.hash}
+                </p>
+              </div>
+            ) : null}
+
+            {funding.result?.status === "failed" ? (
+              <div className="space-y-1 rounded-control border border-danger-border bg-danger-soft p-3 text-xs leading-5 text-danger">
+                <p className="font-semibold">Funding failed</p>
+                <p>{funding.result.message}</p>
+                <p className="break-all font-mono">
+                  Transaction hash: {funding.result.hash}
+                </p>
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {isFundingConfirmed ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Funding confirmed</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <p className="text-ink-muted">
+              The funding transaction was confirmed on Stellar Testnet.
+            </p>
+            {funding.result?.status === "confirmed" ? (
+              <p className="break-all font-mono text-xs text-ink">
+                Transaction hash: {funding.result.hash}
+              </p>
+            ) : null}
+            {funding.accounting ? (
+              <dl className="space-y-2 pt-2">
+                <DetailRow
+                  label="Escrow balance"
+                  value={formatXlm(funding.accounting.escrowBalance)}
+                />
+                <DetailRow
+                  label="Outstanding obligations"
+                  value={formatXlm(funding.accounting.outstandingObligations)}
+                />
+              </dl>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Cancellation</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-1">
+          {agreement.cancelRequester ? (
+            <p className="text-xs leading-5 text-ink-muted">
+              Cancellation requested by{
+                " "
+              }{shortenAddress(agreement.cancelRequester)}. All milestones
+              must be Pending and no dispute may be open before the other party
+              can approve.
+            </p>
+          ) : (
+            <p className="text-xs leading-5 text-ink-muted">
+              Direct cancellation is available in Created and Accepted. In
+              Active, either party can request cancellation while all milestones
+              are Pending and no dispute is open. The other party must approve
+              it.
+            </p>
+          )}
+          <AgreementCancelActions
+            key={agreement.id}
+            agreement={agreement}
+            milestones={details.milestones}
+            onConfirmed={refreshAfterTransaction}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Milestones</CardTitle>
         </CardHeader>
         <CardContent>
@@ -207,13 +614,53 @@ export function AgreementDetail({ selectedId }: AgreementDetailProps) {
                       value={String(milestone.revisionCount)}
                     />
                     <DetailRow
+                      label="Revision requested"
+                      value={formatTimestamp(milestone.revisionRequestedAt)}
+                    />
+                    <DetailRow
                       label="Deliverable hash"
                       value={shortenAddress(milestone.deliverableHash, {
                         leading: 10,
                         trailing: 8,
                       })}
                     />
+                    <DetailRow
+                      label="Submission hash"
+                      value={
+                        milestone.submissionHash
+                          ? shortenAddress(milestone.submissionHash, {
+                              leading: 10,
+                              trailing: 8,
+                            })
+                          : "None"
+                      }
+                    />
+                    <DetailRow
+                      label="Feedback hash"
+                      value={
+                        milestone.feedbackHash
+                          ? shortenAddress(milestone.feedbackHash, {
+                              leading: 10,
+                              trailing: 8,
+                            })
+                          : "None"
+                      }
+                    />
                   </dl>
+                  <MilestoneActions
+                    agreement={agreement}
+                    milestone={milestone}
+                    index={index}
+                    onConfirmed={refreshAfterTransaction}
+                  />
+                  {milestone.status === "Disputed" ? (
+                    <DisputeResolution
+                      agreement={agreement}
+                      milestone={milestone}
+                      index={index}
+                      onConfirmed={refreshAfterTransaction}
+                    />
+                  ) : null}
                 </li>
               ))}
             </ul>

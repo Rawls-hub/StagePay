@@ -9,9 +9,9 @@ Scope changes require approval from both parties and are recorded on-chain.
 
 Target users:
 
-- Clients who commission freelance work.
-- Freelancers who deliver milestone-based work.
-- Resolvers who approve milestones and disputes (contract-level role).
+- Clients who commission freelance work, approve milestones, and fund escrow.
+- Freelancers who deliver milestone-based work and submit milestones.
+- Resolvers who settle disputes when either party opens one.
 
 ## Architecture overview
 
@@ -139,16 +139,38 @@ Storage is scoped to the configured contract ID and network passphrase.
 Stored data from a different contract or network is treated as mismatched and
 is not loaded.
 
-## User workflow: detail view
+## User workflow: detail view and escrow lifecycle
 
 1. Select an agreement from the list.
-2. The frontend reads the agreement and its milestones from the deployed
-   contract using read-only simulations.
-3. The detail view shows agreement fields (status, parties, amounts,
-   milestones, disputes, timestamps, scope, cancel request) and the milestone
-   list with statuses.
+2. The frontend reads the agreement, its milestones, and accounting from the
+   deployed contract using read-only simulations.
+3. The detail view shows agreement fields, milestone statuses, the always-visible
+   escrow accounting card, and the available actions for the connected wallet.
 
-The detail view is read-only. It does not perform any state-changing action.
+Available actions:
+
+- Freelancer acceptance in Created.
+- Client funding in Accepted, including partial funding. The agreement becomes
+  Active when fully funded.
+- Freelancer submit or resubmit in Active for Pending and RevisionRequested
+  milestones before the deadline. The hash is 64 hexadecimal characters.
+- Client revision requests on Submitted milestones before the 3-day review
+  deadline, up to 3 revisions.
+- Client approval of a Submitted milestone to release its payment.
+- Permissionless auto-release after the 3-day review period on a Submitted
+  milestone.
+- Permissionless refund strictly after the deadline for Pending or
+  RevisionRequested milestones.
+- Cancellation in Created or Accepted by either party. In Active, either party
+  can request cancellation while all milestones are Pending and no dispute is
+  open. The requester can withdraw; the other party can approve.
+- Either party can open a dispute on a Submitted milestone before the review
+  deadline with a 64-hex reason hash. The resolver can resolve a Disputed
+  milestone as Release, Refund, or Split.
+
+Each action shows pending, failed, rejected, and confirmed status with the
+relevant transaction hash where available. After a confirmed action, the
+frontend reloads the agreement details and accounting.
 
 ## Implemented frontend functionality
 
@@ -156,9 +178,11 @@ The detail view is read-only. It does not perform any state-changing action.
 - Create a milestone-based agreement on-chain.
 - Discover and list agreements from on-chain events.
 - Import an agreement by its ID.
-- View agreement details and milestones (read-only).
-- Pending-transaction recovery: detect an unconfirmed creation, check its
-  status, and abandon local tracking after confirmation.
+- View agreement details, milestones, and always-visible accounting.
+- Accept, fund, submit, request revision, approve, claim auto-release, refund,
+  cancel, request/withdraw/approve cancellation, open disputes, and resolve
+  disputes as the resolver.
+- Pending-transaction recovery for agreement creation.
 - Error handling for wallet, simulation, submission, RPC, and storage
   failures.
 
@@ -167,20 +191,15 @@ The detail view is read-only. It does not perform any state-changing action.
 The following exist in the Soroban contract but are not wired into the
 frontend:
 
-- Agreement lifecycle: accept, fund.
-- Milestones: submit, request revision, approve, auto-release, refund expired.
-- Cancellation: request, approve, withdraw.
 - Scope changes: propose, approve, fund, reject.
-- Disputes: open, resolve, mutual resolve.
-- Reads: get agreement, milestone, milestones, scope change, pending scope,
-  cancel request, dispute, accounting.
+- Mutual dispute resolution (`resolve_dispute_mutual`) needs both party
+  signatures.
+- Reads for scope change and pending scope.
+- Local transaction history is not implemented. Transaction status and hash are
+  shown for the current action only.
 
-The frontend does not currently support funding, milestone submission or
-approval, token release, refunds, disputes, cancellation, or scope changes.
-Those workflows exist at the contract level only.
-
-Funding is not automatic. A client must call the contract `fund` function to
-deposit funds into escrow. The frontend does not perform this step.
+Funding is not automatic. The client must use the funding form, and partial
+funding is allowed until the total is deposited.
 
 ## Security considerations
 
@@ -200,10 +219,11 @@ deposit funds into escrow. The frontend does not perform this step.
   and clears any pending scope proposal.
 - Scope proposals: a stale proposal does not block new proposals. Proposing
   a new change automatically rejects a stale pending proposal.
-- Deadlines and permissionless calls: `claim_auto_release` and
-  `refund_expired_milestone` can be called by anyone, but always pay the
-  stored freelancer or client. After a milestone deadline passes, anyone can
-  refund the client for an unsubmitted milestone.
+- Deadlines and permissionless calls: `claim_auto_release` can be called by
+  anyone after the 3-day review period and pays the stored freelancer.
+  `refund_expired_milestone` can be called by anyone strictly after the
+  deadline for a Pending or RevisionRequested milestone and pays the stored
+  client. The client approves milestones; the resolver resolves disputes.
 - Accounting: `get_accounting` returns per-agreement `escrow_balance` and
   `contract_token_balance`. The latter is the token balance of the whole
   contract across all agreements, not one agreement's escrow. Tokens sent
@@ -217,13 +237,16 @@ deposit funds into escrow. The frontend does not perform this step.
 
 - Testnet only. The contract constructor rejects non-Testnet network IDs and
   non-official XLM SAC addresses.
-- Freighter wallet is required for the create-agreement flow.
-- The frontend is create + read-only. Funding, approval, refunds, disputes,
-  cancellation, and scope changes are contract-level only.
+- Freighter wallet is required for all state-changing flows.
+- Scope change UI and mutual dispute resolution UI are not implemented.
+- Local transaction history is not implemented.
 - The overview dashboard numbers are illustrative sample data, not live
   contract state.
 - Pending-recovery state is tab-local and can be lost on refresh or close.
-- Mobile layout of pending, recovery, and abandon flows was not
-  browser-verified.
+- The core Agreement A lifecycle (create, accept, fund, submit, revision
+  request, resubmit, approve and release) was verified with real Testnet
+  transactions on Agreement #3. Auto-release, expired refund, cancellation,
+  and dispute flows have automated tests but were not run with real Testnet
+  transactions.
 - RPC retention limits the ledger window available for event scanning.
 - No real funds are involved; Testnet XLM has no value.

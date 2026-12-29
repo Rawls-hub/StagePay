@@ -21,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 
 import { formatXlm, shortenAddress } from "@/lib/format";
+import { xlmToStroops } from "@/lib/xlm";
 import type { CreateAgreementInput } from "@/services/create-agreement";
 
 const I128_MAX = BigInt("170141183460469231731687303715884105727");
@@ -54,6 +55,8 @@ type TouchedState = {
   milestones: TouchedMilestone[];
 };
 
+export { xlmToStroops };
+
 let nextRowId = 1;
 
 function createRow(): MilestoneRow {
@@ -63,27 +66,6 @@ function createRow(): MilestoneRow {
     deliverableHash: "",
     deadline: "",
   };
-}
-
-export function xlmToStroops(value: string): string | null {
-  const trimmed = value.trim();
-  if (!/^\d+(\.\d+)?$/.test(trimmed)) {
-    return null;
-  }
-
-  const [wholePart, fractionPart = ""] = trimmed.split(".");
-  if (fractionPart.length > 7) {
-    return null;
-  }
-
-  const paddedFraction = fractionPart.padEnd(7, "0");
-  const combined = `${wholePart}${paddedFraction}`.replace(/^0+(?=\d)/, "");
-
-  try {
-    return BigInt(combined === "" ? "0" : combined).toString();
-  } catch {
-    return null;
-  }
 }
 
 function isValidAddress(value: string): boolean {

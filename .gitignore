@@ -37,3 +37,9 @@ Thumbs.db
 
 # Auto-generated files
 frontend/AGENTS.md
+
+# Generated video intermediates and browser profiles
+submission-assets/video/work/frames/
+submission-assets/video/work/stills/
+submission-assets/video/work/final-stills/
+submission-assets/video/work/chrome-*/

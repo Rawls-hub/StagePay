@@ -5,15 +5,18 @@ import {
   Keypair,
   nativeToScVal,
   rpc,
+  scValToNative,
   xdr,
   type Transaction,
 } from "@stellar/stellar-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Agreement, Milestone } from "@/types/agreement";
+import type { Agreement, Dispute, Milestone } from "@/types/agreement";
 import {
   AgreementReadDecodingError,
+  getAccounting,
   getAgreement,
+  getDispute,
   getMilestones,
 } from "./agreement-reads";
 import { InvalidAgreementIdError } from "./agreements";
@@ -150,6 +153,21 @@ function makeAgreementFields(
     cancel_requester: xdr.ScVal.scvVoid(),
     created_at: u64("1700000000"),
     accepted_at: u64("0"),
+  };
+  return makeStruct({ ...base, ...overrides });
+}
+
+function makeDisputeFields(
+  overrides: Record<string, xdr.ScVal | undefined> = {},
+): xdr.ScVal {
+  const base: Record<string, xdr.ScVal | undefined> = {
+    opener: address(CLIENT),
+    reason_hash: bytes32(0xab),
+    opened_at: u64("1700000500"),
+    resolved: xdr.ScVal.scvBool(false),
+    client_amount: i128("0"),
+    freelancer_amount: i128("0"),
+    resolved_at: u64("0"),
   };
   return makeStruct({ ...base, ...overrides });
 }
@@ -950,6 +968,156 @@ describe("read-only agreement contract reads", () => {
         await expectDecodeError(getMilestones("7", asServer(fake)), message);
         expect(fake.sendTransaction).not.toHaveBeenCalled();
       },
+    );
+  });
+
+  describe("getDispute", () => {
+    it("decodes a valid dispute and calls get_dispute with id and index", async () => {
+      const fake = makeFakeServer();
+      queueRetval(fake, makeDisputeFields());
+
+      const result = await getDispute("7", 2, asServer(fake));
+
+      const expected: Dispute = {
+        opener: CLIENT,
+        reasonHash: "ab".repeat(32),
+        openedAt: "1700000500",
+        resolved: false,
+        clientAmount: "0",
+        freelancerAmount: "0",
+        resolvedAt: "0",
+      };
+      expect(result).toEqual({ status: "found", value: expected });
+      const invoke = readInvokeOperation(fake);
+      expect(invoke.functionName.toString()).toBe("get_dispute");
+      expect(invoke.args).toHaveLength(2);
+      expect(invoke.args[0].type).toBe("scvU64");
+      expect(invoke.args[1].type).toBe("scvU32");
+      expect(scValToNative(invoke.args[1])).toBe(2);
+      expect(fake.sendTransaction).not.toHaveBeenCalled();
+    });
+
+    it("decodes a resolved split dispute", async () => {
+      const fake = makeFakeServer();
+      queueRetval(
+        fake,
+        makeDisputeFields({
+          resolved: xdr.ScVal.scvBool(true),
+          client_amount: i128("400"),
+          freelancer_amount: i128("600"),
+          resolved_at: u64("1700000600"),
+        }),
+      );
+
+      const result = await getDispute("7", 0, asServer(fake));
+
+      expect(result).toEqual({
+        status: "found",
+        value: {
+          opener: CLIENT,
+          reasonHash: "ab".repeat(32),
+          openedAt: "1700000500",
+          resolved: true,
+          clientAmount: "400",
+          freelancerAmount: "600",
+          resolvedAt: "1700000600",
+        },
+      });
+    });
+
+    it("returns not_found for contract error 21", async () => {
+      const fake = makeFakeServer();
+      queueContractError(fake, 21);
+      await expect(getDispute("7", 0, asServer(fake))).resolves.toEqual({
+        status: "not_found",
+        id: "7",
+      });
+    });
+
+    it("rejects invalid IDs and indexes before any RPC call", async () => {
+      const fake = makeFakeServer();
+      await expect(getDispute("abc", 0, asServer(fake))).rejects.toBeInstanceOf(InvalidAgreementIdError);
+      await expect(getDispute("7", -1, asServer(fake))).rejects.toBeInstanceOf(AgreementReadDecodingError);
+      await expect(getDispute("7", 1.5, asServer(fake))).rejects.toBeInstanceOf(AgreementReadDecodingError);
+      await expect(getDispute("7", 4_294_967_296, asServer(fake))).rejects.toBeInstanceOf(AgreementReadDecodingError);
+      expect(fake.simulateTransaction).not.toHaveBeenCalled();
+    });
+
+    it("rejects malformed dispute data", async () => {
+      const fake = makeFakeServer();
+      queueRetval(fake, makeDisputeFields({ resolved: u32(1) }));
+      await expectDecodeError(getDispute("7", 0, asServer(fake)), "resolved must be a bool ScVal");
+
+      const missing = makeFakeServer();
+      queueRetval(missing, makeDisputeFields({ opener: undefined }));
+      await expectDecodeError(getDispute("7", 0, asServer(missing)), 'missing required field "opener"');
+    });
+  });
+
+  });
+
+  describe("getAccounting", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_STAGEPAY_CONTRACT_ID", TEST_CONTRACT_ID);
+    vi.stubEnv("NEXT_PUBLIC_STELLAR_RPC_URL", TEST_RPC_URL);
+    vi.stubEnv("NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE", TEST_PASSPHRASE);
+    vi.stubEnv("NEXT_PUBLIC_XLM_SAC_ID", TEST_SAC_ID);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function accountingScVal(overrides: Record<string, xdr.ScVal> = {}) {
+    return makeStruct({
+      total_amount: i128("10000000"),
+      total_deposited: i128("4000000"),
+      released_total: i128("0"),
+      refunded_total: i128("0"),
+      escrow_balance: i128("4000000"),
+      contract_token_balance: i128("9000000"),
+      outstanding_obligations: i128("10000000"),
+      ...overrides,
+    });
+  }
+
+  it("decodes accounting values from get_accounting", async () => {
+    const fake = makeFakeServer();
+    queueRetval(fake, accountingScVal());
+
+    await expect(getAccounting("7", asServer(fake))).resolves.toEqual({
+      status: "found",
+      value: {
+        totalAmount: "10000000",
+        totalDeposited: "4000000",
+        releasedTotal: "0",
+        refundedTotal: "0",
+        escrowBalance: "4000000",
+        contractTokenBalance: "9000000",
+        outstandingObligations: "10000000",
+      },
+    });
+    const invoke = readInvokeOperation(fake);
+    expect(invoke.functionName.toString()).toBe("get_accounting");
+    expect(invoke.args).toHaveLength(1);
+    expect(invoke.args[0].type).toBe("scvU64");
+  });
+
+  it("returns not_found for contract NotFound error code 21", async () => {
+    const fake = makeFakeServer();
+    queueContractError(fake, 21);
+    await expect(getAccounting("7", asServer(fake))).resolves.toEqual({
+      status: "not_found",
+      id: "7",
+    });
+  });
+
+  it("rejects a negative accounting amount", async () => {
+    const fake = makeFakeServer();
+    queueRetval(fake, accountingScVal({ escrow_balance: i128("-1") }));
+    await expectDecodeError(
+      getAccounting("7", asServer(fake)),
+      "Accounting.escrow_balance must be a non-negative i128 amount",
     );
   });
 });

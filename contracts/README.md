@@ -42,9 +42,10 @@ Lifecycle and milestones:
 - `fund` — deposit funds into escrow.
 - `submit_milestone` — freelancer submits a milestone.
 - `request_revision` — request a revision with feedback.
-- `approve_milestone` — resolver approves and releases funds.
-- `claim_auto_release` — permissionless release after deadline.
-- `refund_expired_milestone` — permissionless refund after deadline.
+- `approve_milestone` — client approves and releases funds.
+- `claim_auto_release` — permissionless release after the 3-day review period.
+- `refund_expired_milestone` — permissionless refund strictly after the deadline
+  for a Pending or RevisionRequested milestone.
 
 Cancellation:
 
@@ -57,7 +58,8 @@ Scope changes:
 
 Disputes:
 
-- `open_dispute`, `resolve_dispute`, `resolve_dispute_mutual`.
+- `open_dispute` (either party before the review deadline),
+  `resolve_dispute` (resolver), `resolve_dispute_mutual` (both parties sign).
 
 Constructor:
 

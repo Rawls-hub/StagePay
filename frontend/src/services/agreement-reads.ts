@@ -7,9 +7,11 @@ import {
 } from "@stellar/stellar-sdk";
 
 import type {
+  Accounting,
   Agreement,
   AgreementId,
   AgreementStatus,
+  Dispute,
   Milestone,
   MilestoneStatus,
 } from "@/types/agreement";
@@ -59,6 +61,26 @@ const MILESTONE_FIELDS = [
   "revision_count",
   "feedback_hash",
   "revision_requested_at",
+] as const;
+
+const DISPUTE_FIELDS = [
+  "opener",
+  "reason_hash",
+  "opened_at",
+  "resolved",
+  "client_amount",
+  "freelancer_amount",
+  "resolved_at",
+] as const;
+
+const ACCOUNTING_FIELDS = [
+  "total_amount",
+  "total_deposited",
+  "released_total",
+  "refunded_total",
+  "escrow_balance",
+  "contract_token_balance",
+  "outstanding_obligations",
 ] as const;
 
 const AGREEMENT_STATUSES: readonly AgreementStatus[] = [
@@ -454,6 +476,95 @@ function decodeMilestone(scVal: xdr.ScVal, label: string): Milestone {
   };
 }
 
+function decodeAccounting(retval: xdr.ScVal): Accounting {
+  const label = "Accounting";
+  const fields = readStruct(retval, label, ACCOUNTING_FIELDS);
+  const field = (name: string): xdr.ScVal => {
+    const value = fields.get(name);
+    if (value === undefined) {
+      return fail(`${label} is missing required field "${name}".`);
+    }
+    return value;
+  };
+  const fieldLabel = (name: string): string => `${label}.${name}`;
+
+  return {
+    totalAmount: readAmount(
+      field("total_amount"),
+      fieldLabel("total_amount"),
+      "positive",
+    ),
+    totalDeposited: readAmount(
+      field("total_deposited"),
+      fieldLabel("total_deposited"),
+      "non_negative",
+    ),
+    releasedTotal: readAmount(
+      field("released_total"),
+      fieldLabel("released_total"),
+      "non_negative",
+    ),
+    refundedTotal: readAmount(
+      field("refunded_total"),
+      fieldLabel("refunded_total"),
+      "non_negative",
+    ),
+    escrowBalance: readAmount(
+      field("escrow_balance"),
+      fieldLabel("escrow_balance"),
+      "non_negative",
+    ),
+    contractTokenBalance: readAmount(
+      field("contract_token_balance"),
+      fieldLabel("contract_token_balance"),
+      "non_negative",
+    ),
+    outstandingObligations: readAmount(
+      field("outstanding_obligations"),
+      fieldLabel("outstanding_obligations"),
+      "non_negative",
+    ),
+  };
+}
+
+function decodeDispute(scVal: xdr.ScVal, label: string): Dispute {
+  const fields = readStruct(scVal, label, DISPUTE_FIELDS);
+  const field = (name: string): xdr.ScVal => {
+    const value = fields.get(name);
+    if (value === undefined) {
+      return fail(`${label} is missing required field "${name}".`);
+    }
+    return value;
+  };
+  const fieldLabel = (name: string): string => `${label}.${name}`;
+
+  const resolvedValue = field("resolved");
+  if (!xdr.ScVal.is(resolvedValue) || resolvedValue.type !== "scvBool") {
+    fail(`${fieldLabel("resolved")} must be a bool ScVal.`);
+  }
+
+  return {
+    opener: readAddress(field("opener"), fieldLabel("opener")),
+    reasonHash: readBytes32(
+      field("reason_hash"),
+      fieldLabel("reason_hash"),
+    ),
+    openedAt: readU64String(field("opened_at"), fieldLabel("opened_at")),
+    resolved: resolvedValue.b === true,
+    clientAmount: readAmount(
+      field("client_amount"),
+      fieldLabel("client_amount"),
+      "non_negative",
+    ),
+    freelancerAmount: readAmount(
+      field("freelancer_amount"),
+      fieldLabel("freelancer_amount"),
+      "non_negative",
+    ),
+    resolvedAt: readU64String(field("resolved_at"), fieldLabel("resolved_at")),
+  };
+}
+
 function decodeMilestones(retval: xdr.ScVal): Milestone[] {
   if (!xdr.ScVal.is(retval) || retval.type !== "scvVec") {
     fail("get_milestones return value must be a vector ScVal.");
@@ -484,18 +595,27 @@ function contractErrorCode(message: string): number | null {
   return Number.isSafeInteger(code) ? code : null;
 }
 
-type ReadFunctionName = "get_agreement" | "get_milestones";
+type ReadFunctionName =
+  | "get_agreement"
+  | "get_milestones"
+  | "get_accounting"
+  | "get_dispute";
 
 async function simulateRead(
   functionName: ReadFunctionName,
   id: AgreementId,
   server?: rpc.Server,
+  index?: number,
 ): Promise<{ retval: xdr.ScVal } | null> {
   try {
+    const args = [nativeToScVal(BigInt(id), { type: "u64" })];
+    if (index !== undefined) {
+      args.push(nativeToScVal(index, { type: "u32" }));
+    }
     return await simulateContractCall(
       {
         functionName,
-        args: [nativeToScVal(BigInt(id), { type: "u64" })],
+        args,
       },
       server,
     );
@@ -559,5 +679,54 @@ export async function getMilestones(
   return {
     status: "found",
     value: decodeMilestones(simulation.retval),
+  };
+}
+
+/**
+ * Read and validate per-agreement accounting with a read-only
+ * `get_accounting` simulation. Contract NotFound returns `{ status: "not_found" }`.
+ */
+export async function getAccounting(
+  rawId: string,
+  server?: rpc.Server,
+): Promise<AgreementReadResult<Accounting>> {
+  const id = parseAgreementId(rawId);
+  const simulation = await simulateRead("get_accounting", id, server);
+  if (simulation === null) {
+    return { status: "not_found", id };
+  }
+  return {
+    status: "found",
+    value: decodeAccounting(simulation.retval),
+  };
+}
+
+/**
+ * Read and validate one milestone dispute with `get_dispute(id, index)`.
+ * Contract NotFound returns `{ status: "not_found" }`.
+ */
+export async function getDispute(
+  rawId: string,
+  rawIndex: number,
+  server?: rpc.Server,
+): Promise<AgreementReadResult<Dispute>> {
+  const id = parseAgreementId(rawId);
+  if (
+    typeof rawIndex !== "number" ||
+    !Number.isInteger(rawIndex) ||
+    rawIndex < 0 ||
+    rawIndex > 4_294_967_295
+  ) {
+    throw new AgreementReadDecodingError(
+      "Milestone index must be an unsigned 32-bit integer.",
+    );
+  }
+  const simulation = await simulateRead("get_dispute", id, server, rawIndex);
+  if (simulation === null) {
+    return { status: "not_found", id };
+  }
+  return {
+    status: "found",
+    value: decodeDispute(simulation.retval, `Dispute(${id}, ${rawIndex})`),
   };
 }

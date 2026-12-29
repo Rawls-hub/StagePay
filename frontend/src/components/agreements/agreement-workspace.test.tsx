@@ -4,13 +4,37 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgreementDiscoveryRecord } from "@/types/agreement";
 
 import { useAgreementWorkspace } from "@/hooks/use-agreement-workspace";
+import { useWallet } from "@/hooks/use-wallet";
 import { AgreementWorkspace } from "./agreement-workspace";
 
 vi.mock("@/hooks/use-agreement-workspace", () => ({
   useAgreementWorkspace: vi.fn(),
 }));
 
+vi.mock("@/hooks/use-wallet", () => ({
+  useWallet: vi.fn(),
+}));
+
 const mockUseAgreementWorkspace = vi.mocked(useAgreementWorkspace);
+const mockUseWallet = vi.mocked(useWallet);
+
+function makeWallet() {
+  return {
+    isInstalled: false,
+    isConnected: false,
+    address: null,
+    network: null,
+    networkPassphrase: null,
+    isTestnet: false,
+    isConnecting: false,
+    isDisconnecting: false,
+    error: null,
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+    refresh: vi.fn(),
+    clearError: vi.fn(),
+  };
+}
 
 const RECORD: AgreementDiscoveryRecord = {
   id: "7",
@@ -45,6 +69,7 @@ describe("AgreementWorkspace", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUseAgreementWorkspace.mockReturnValue(makeWorkspace() as never);
+    mockUseWallet.mockReturnValue(makeWallet() as never);
   });
 
   afterEach(() => {

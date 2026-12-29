@@ -1,0 +1,1 @@
+Freelance work deserves payment you can trust. StagePay brings milestone-based escrow to Stellar: create agreements, fund escrow, submit milestones, request revisions, approve or release payment, handle refunds and disputes, and view live escrow accounting. See the updated demo and code at github.com/Rawls-hub/StagePay.
