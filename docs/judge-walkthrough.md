@@ -20,12 +20,14 @@ needed only for signing actions; reading does not need a wallet.
    directly and shows:
    - Agreement **3**: status **Active**.
    - Client `GCDF77...I33R`, Freelancer `GCHEIM...BSH2`, Resolver `GA6PHN...MFIJ`.
-   - Total amount **1 XLM**, deposited **1 XLM**, released **0.5 XLM**.
-   - **Milestone 1**: **Released**, amount 0.5 XLM, revisions **1**, feedback
-     hash `5527a851...c218a781`, submission hash `a8f3c91d...a2b5e7c4`.
-   - **Milestone 2**: **Pending**, amount 0.5 XLM.
-   - **Escrow accounting**: escrow balance **0.5 XLM**, released total
-     **0.5 XLM**, outstanding obligations **0.5 XLM**, refunded **0 XLM**.
+   - Total amount **1 XLM**, deposited **1 XLM**, released **1.0 XLM**.
+   - **Milestone 1** (index 0): **Released**, amount 0.5 XLM, revisions **1**,
+     feedback hash `5527a851...c218a781`, submission hash
+     `a8f3c91d...a2b5e7c4`.
+   - **Milestone 2** (index 1): **Released**, amount 0.5 XLM, revisions **0**,
+     submission hash `89c2cafe...c218a781`.
+   - **Escrow accounting**: escrow balance **0 XLM**, released total **1.0 XLM**,
+     outstanding obligations **0 XLM**, refunded **0 XLM**.
 5. Click **Sync** to discover agreements from on-chain events.
 
 Notes:

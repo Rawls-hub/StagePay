@@ -1,0 +1,32 @@
+Freelance work often starts with trust, and ends with a payment dispute.
+StagePay puts the money in escrow on Stellar, and releases it milestone by milestone.
+
+This is the working app. The agreement workspace reads live data from a
+Soroban contract on Stellar Testnet. This is Agreement number three, created by
+the client and accepted by the freelancer.
+
+The client funded one XLM: two milestones of half an XLM each. Milestone one
+went through a revision loop. The freelancer submitted a work hash, the client
+requested one revision, and the freelancer resubmitted with a new hash.
+
+When the client approved, the contract released exactly zero point five XLM to
+the freelancer. On Stellar Expert, the release transaction is successful, in
+ledger six five zero two four seven nine, calling approve milestone on the
+contract.
+
+After the first release, Milestone one is Released with one revision. Milestone
+two was then submitted and approved, and the contract released another zero
+point five XLM. On Stellar Expert, that second release transaction is
+successful, in ledger six five zero five zero three three.
+
+After both releases, Milestone one and Milestone two are Released, Agreement
+number three is Completed, and the escrow balance is zero. Accounting shows
+one point zero XLM released and zero XLM still in escrow. The contract page
+confirms the same balance.
+
+You can check it yourself. Clone the repository, follow the README, and import
+agreement ID three. Reading needs no wallet. Freighter on Testnet signs each
+action. All nine transaction hashes are in the README.
+
+StagePay. Milestone escrow with clear revision, refund, and dispute rules,
+enforced on Stellar.

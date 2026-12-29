@@ -57,7 +57,7 @@ No test was skipped, weakened, or removed to make a check pass.
 ## Verified Stellar Testnet run (Agreement #3)
 
 Verified earlier on December 29, 2026 with Soroban RPC `getTransaction`, RPC
-events, and Horizon operations/events. All seven transactions are `SUCCESS`:
+events, and Horizon operations/events. All nine transactions are `SUCCESS`:
 
 | Step | Transaction hash | Ledger |
 | --- | --- | --- |
@@ -67,15 +67,16 @@ events, and Horizon operations/events. All seven transactions are `SUCCESS`:
 | Submit Milestone 1 | `38efd47e437838717d34b0703f835a1cb6d3983bbf41503de4258b3a5e300703` | 6502377 |
 | Request revision | `3f212599f724d86605b65a4bb11d352002db85e7fa404100f7269435f1c61874` | 6502414 |
 | Resubmit Milestone 1 | `9a225a2acd5002ba87b05b8dc1be23847d2f9f2eea731ed5e695147b6802c432` | 6502465 |
-| Approve and release 0.5 XLM | `281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f` | 6502479 |
+| Approve and release 0.5 XLM (Milestone 1) | `281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f` | 6502479 |
+| Submit Milestone 2 | `c91de1e9998f4d587d9c599d79ecb962f658bef69008049fc756124e1228d587` | 6504999 |
+| Approve and release 0.5 XLM (Milestone 2) | `337d70505a2887120637ccefb4b7401d8d20b3a96c2cc09ce953acab8b0e6897` | 6505033 |
 
-Final state (read after release): Agreement #3 Active; Milestone 1 Released
-with revision_count 1; Milestone 2 Pending at 0.5 XLM; total_amount 10,000,000
-stroops; total_deposited 10,000,000; released_total 5,000,000; refunded_total
-0; escrow_balance 5,000,000; outstanding_obligations 5,000,000; contract XLM
-balance 5,000,000 (also shown as 0.5 XLM on Stellar Expert). Duplicate
-resubmission simulation after release returned contract error #2
-(`InvalidState`).
+Final state (read after both releases): Agreement #3 Completed; Milestone 1
+Released with revision_count 1; Milestone 2 Released with revision_count 0;
+total_amount 10,000,000 stroops; total_deposited 10,000,000;
+released_total 10,000,000; refunded_total 0; escrow_balance 0;
+outstanding_obligations 0; contract XLM balance 0. Duplicate resubmission
+simulation after release returned contract error #2 (`InvalidState`).
 
 Not run with real Testnet transactions: auto-release, refund expired
 milestone, cancellation, dispute open/resolve, scope changes.

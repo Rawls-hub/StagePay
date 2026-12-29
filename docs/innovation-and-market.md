@@ -216,7 +216,7 @@ The contract itself has no fee logic, and the current app charges nothing.
 | --- | --- |
 | Validated fact | The Soroban contract deploys on Stellar Testnet and passes 145 unit tests. |
 | Validated fact | Agreement #3 completed create, accept, fund, submit, one revision, resubmit, approve, and release on Stellar Testnet. All seven transactions are `SUCCESS`. |
-| Validated fact | The release moved 5,000,000 stroops (0.5 XLM) to the freelancer, and 0.5 XLM remains in escrow for Milestone 2. |
+| Validated fact | Both milestones were released: 5,000,000 stroops (0.5 XLM) for Milestone 1 and 5,000,000 stroops (0.5 XLM) for Milestone 2, for a total of 1.0 XLM released and 0 XLM remaining in escrow. |
 | Validated fact | The frontend test suite passes (736 tests), TypeScript passes, and the production build passes. |
 | Validated fact | External surveys and official fee pages show late payment, platform fees, and cross-border payout concerns (section 6). |
 | Reasonable hypothesis | Freelancers and small agencies will prefer a lower-fee, self-custodial escrow option for cross-border milestone work. |

@@ -219,15 +219,21 @@ or with Soroban RPC `getTransaction`.
 | Request revision on Milestone 1 | Client | `3f212599f724d86605b65a4bb11d352002db85e7fa404100f7269435f1c61874` | 6502414 |
 | Resubmit Milestone 1 (new hash) | Freelancer | `9a225a2acd5002ba87b05b8dc1be23847d2f9f2eea731ed5e695147b6802c432` | 6502465 |
 | Approve Milestone 1 and release 0.5 XLM | Client | `281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f` | 6502479 |
+| Submit Milestone 2 | Freelancer | `c91de1e9998f4d587d9c599d79ecb962f658bef69008049fc756124e1228d587` | 6504999 |
+| Approve Milestone 2 and release 0.5 XLM | Client | `337d70505a2887120637ccefb4b7401d8d20b3a96c2cc09ce953acab8b0e6897` | 6505033 |
 
-State read from the contract after the release:
+State read from the contract after both releases:
 
-- Agreement #3: `Active`.
-- Milestone 1: `Released`, revision count `1`.
-- Milestone 2: `Pending`, `0.5 XLM`.
-- Released total: `0.5 XLM`. Escrow balance: `0.5 XLM`.
-- The release transaction moved exactly `5000000` stroops (0.5 XLM) from the
-  contract to the Freelancer account.
+- Agreement #3: `Completed`.
+- Milestone 1 (index 0): `Released`, amount `0.5 XLM`, revision count `1`.
+- Milestone 2 (index 1): `Released`, amount `0.5 XLM`, revision count `0`.
+- Released total: `1.0 XLM`. Escrow balance: `0 XLM`.
+- Milestone 1 release transaction: `281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f`
+  moved exactly `5000000` stroops (0.5 XLM) from the contract to the Freelancer
+  account.
+- Milestone 2 release transaction: `337d70505a2887120637ccefb4b7401d8d20b3a96c2cc09ce953acab8b0e6897`
+  moved exactly `5000000` stroops (0.5 XLM) from the contract to the Freelancer
+  account.
 
 Other flows (auto-release, expired refund, cancellation, and disputes) have
 automated tests but were not run with real Testnet transactions.

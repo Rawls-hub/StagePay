@@ -20,14 +20,15 @@ Status: produced. Final video is in this folder.
   (`http://127.0.0.1:63731`) on December 29, 2026. Agreement #3 was imported by
   ID through the real Import form before capture.
 - Agreement #3 data shown is read live from the deployed Testnet contract:
-  Active; Client `GCDF77...I33R`; Freelancer `GCHEIM...BSH2`; Resolver
-  `GA6PHN...MFIJ`; total 1 XLM; deposited 1 XLM; released 0.5 XLM; Milestone 1
-  Released with 1 revision; Milestone 2 Pending at 0.5 XLM; escrow accounting
-  0.5 XLM escrow balance, 0.5 XLM released total, 0.5 XLM outstanding
-  obligations.
+  Completed; Client `GCDF77...I33R`; Freelancer `GCHEIM...BSH2`; Resolver
+  `GA6PHN...MFIJ`; total 1 XLM; deposited 1 XLM; released 1.0 XLM; Milestone 1
+  Released with 1 revision; Milestone 2 Released; escrow accounting 0 XLM escrow
+  balance, 1.0 XLM released total, 0 XLM outstanding obligations.
 - Stellar Expert screens are genuine captures of:
   - release transaction `281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f`
     (Successful, ledger 6502479, `approve_milestone(3, 0)`), and
+  - release transaction `337d70505a2887120637ccefb4b7401d8d20b3a96c2cc09ce953acab8b0e6897`
+    (Successful, ledger 6505033, `approve_milestone(3, 1)`), and
   - contract `CBX3GWSTSKUXKVY4T3BWBTJJ637U7FS2X2PKGNXLOA6QTA2VQRA5UDKB`
     (0.5 XLM balance and full Agreement #3 call history).
 - The evidence table lists the seven Agreement #3 transaction hashes verified
@@ -77,12 +78,12 @@ at low level with sidechain ducking under the voice and fade in/out.
 | # | Time | Scene | Visual | Caption |
 | --- | --- | --- | --- | --- |
 | 1 | 0.0–9.8 | Opening | Title card | StagePay, tagline, Stellar Testnet, Agreement #3 summary line |
-| 2 | 9.8–21.6 | Working app | Genuine Agreement #3 workspace | Read live from Soroban contract; parties, 1 XLM deposited, 0.5 XLM released, 0.5 XLM in escrow |
+| 2 | 9.8–21.6 | Working app | Genuine Agreement #3 workspace | Read live from Soroban contract; parties, 1 XLM deposited, 1.0 XLM released, 0 XLM in escrow, Completed |
 | 3a | 21.6–29.0 | Milestone 1 revision | Genuine Milestone 1 and 2 cards | Submitted → revision requested → resubmitted; hashes; Milestone 2 Pending |
 | 3b | 29.0–36.3 | Contract history | Stellar Expert contract page | Every lifecycle step is a real Testnet transaction |
 | 4 | 36.3–52.0 | Release proof | Stellar Expert release transaction | `approve_milestone(3, 0)` Successful, ledger 6502479, 0.5 XLM released |
-| 5a | 52.0–59.0 | Contract balance | Stellar Expert contract page | Contract balance 0.5 XLM remaining |
-| 5b | 59.0–67.5 | Accounting | Genuine accounting and milestone cards | 0.5 XLM released, 0.5 XLM still in escrow |
+| 5a | 52.0–59.0 | Contract balance | Stellar Expert contract page | Contract balance 0 XLM remaining |
+| 5b | 59.0–67.5 | Accounting | Genuine accounting and milestone cards | 1.0 XLM released, 0 XLM still in escrow |
 | 6a | 67.5–72.5 | Run locally | Genuine Create agreement screen | Clone repo, follow README; env copy, install, run commands |
 | 6b | 72.5–77.0 | Import ID 3 | Genuine workspace with Import hint | Import agreement ID 3; no wallet to read; Freighter signs |
 | 6c | 77.0–81.3 | Evidence table | Seven verified transaction hashes | Read-only walkthrough; no new transactions sent |

@@ -220,8 +220,8 @@ export default function Home() {
           <p className="text-xs leading-5 text-ink-muted">
             To inspect the verified Testnet run, import Agreement ID{" "}
             <span className="font-mono font-semibold text-ink">3</span> in the
-            Agreement workspace above. Its Milestone 1 was released after one
-            revision, and 0.5 XLM remains in escrow for Milestone 2.
+            Agreement workspace above. Both milestones were released after one revision on Milestone 1, and
+            Agreement #3 is now Completed with 0 XLM remaining in escrow.
           </p>
         </section>
 

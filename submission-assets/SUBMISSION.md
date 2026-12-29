@@ -48,7 +48,7 @@ a Soroban contract, and payment is released only through defined rules:
 approval, up to three revisions, a 3-day review period with a permissionless
 auto-release fallback, deadline refunds, mutual cancellation, and resolver
 disputes. Agreement #3 completed a full real Testnet lifecycle with one
-revision and an exact 0.5 XLM release; 0.5 XLM remains in escrow.
+revision, an exact 0.5 XLM release for Milestone 1, and an exact 0.5 XLM release for Milestone 2; Agreement #3 is Completed with 0 XLM remaining in escrow.
 
 **Full project description:**
 
@@ -98,9 +98,9 @@ wallet; keys never leave Freighter.
 *Verified run.* Agreement #3 (two milestones of 0.5 XLM, total 1 XLM): create,
 accept, fund 1 XLM, submit Milestone 1, request one revision, resubmit with a
 new hash, approve and release 0.5 XLM. All seven transactions are `SUCCESS` on
-Stellar Testnet. Final state: agreement Active; Milestone 1 Released with 1
-revision; Milestone 2 Pending; 0.5 XLM remains in escrow; contract balance
-0.5 XLM (confirmed on Stellar Expert).
+Stellar Testnet. Final state: agreement Completed; Milestone 1 Released with 1 revision;
+Milestone 2 Released; 1.0 XLM released in total; 0 XLM remains in escrow;
+contract balance 0 XLM (confirmed on Stellar Expert).
 
 *Market (hypothesis, not yet validated).* Primary users: independent
 freelancers and small agencies doing milestone-based digital work across
@@ -185,29 +185,36 @@ Agreement #3: 2 milestones of 0.5 XLM each, total 1 XLM. Client account
 | Request revision | Client | `3f212599f724d86605b65a4bb11d352002db85e7fa404100f7269435f1c61874` | SUCCESS | 6502414 | 2026-12-29 09:15:31 |
 | Resubmit Milestone 1 | Freelancer | `9a225a2acd5002ba87b05b8dc1be23847d2f9f2eea731ed5e695147b6802c432` | SUCCESS | 6502465 | 2026-12-29 09:19:46 |
 | Approve Milestone 1 (release 0.5 XLM) | Client | `281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f` | SUCCESS | 6502479 | 2026-12-29 09:20:56 |
+| Submit Milestone 2 | Freelancer | `c91de1e9998f4d587d9c599d79ecb962f658bef69008049fc756124e1228d587` | SUCCESS | 6504999 | 2026-12-29 12:50:56 |
+| Approve Milestone 2 (release 0.5 XLM) | Client | `337d70505a2887120637ccefb4b7401d8d20b3a96c2cc09ce953acab8b0e6897` | SUCCESS | 6505033 | 2026-12-29 12:56:33 |
 
-Final contract state read after the release:
+Final contract state read after both releases:
 
-- Agreement #3 status: `Active`.
+- Agreement #3 status: `Completed`.
 - Milestone 1 status: `Released`, revision count `1`, feedback hash
   `5527a851159ddf11ad2eee819c932be5883586235e1899c0436e6b02c218a781`,
   submission hash `a8f3c91d7e624b50f1a9d836c2e75b41d09f6a83e4b2175c9d3f6081a2b5e7c4`.
-- Milestone 2 status: `Pending`, amount `0.5 XLM`, revision count `0`.
+- Milestone 2 status: `Released`, amount `0.5 XLM`, revision count `0`,
+  submission hash `89c2cafe8977787386bab683496ac93d8f3777729d3044765a48722c6ba1c5e5`.
 - `total_amount = 10000000` stroops; `total_deposited = 10000000`;
-  `released_total = 5000000`; `refunded_total = 0`.
-- Escrow balance `5000000` stroops (0.5 XLM); outstanding obligations
-  `5000000`; terminal amount total `5000000`; terminal count `1`.
-- Stellar Expert contract page balance: `0.5 XLM`.
-- Release transfer event: contract to Freelancer for `5000000` stroops in
-  transaction `281c8db0…3fd2f`. Stellar Expert shows the transaction as
-  Successful, ledger 6502479, `approve_milestone(3, 0)`.
+  `released_total = 10000000`; `refunded_total = 0`.
+- Escrow balance `0` stroops; outstanding obligations `0`;
+  terminal amount total `10000000`; terminal count `2`.
+- Stellar Expert contract page balance after both releases: `0 XLM`.
+- Release transfer events: contract to Freelancer for `5000000` stroops in
+  transaction `281c8db0…3fd2f` (Milestone 1, ledger 6502479) and
+  `337d7050…e6897` (Milestone 2, ledger 6505033). Both Stellar Expert pages
+  show the transactions as Successful, calling `approve_milestone(3, 0)` and
+  `approve_milestone(3, 1)`.
 - Simulated duplicate resubmission after release returned contract error #2
   (`InvalidState`).
 
 Explorer links:
 
-- Release transaction:
+- Milestone 1 release transaction:
   https://stellar.expert/explorer/testnet/tx/281c8db08934dd9d648df7749ca64ea8f69ff6f17ff83a4ee1a40a18ca13fd2f
+- Milestone 2 release transaction:
+  https://stellar.expert/explorer/testnet/tx/337d70505a2887120637ccefb4b7401d8d20b3a96c2cc09ce953acab8b0e6897
 - Contract:
   https://stellar.expert/explorer/testnet/contract/CBX3GWSTSKUXKVY4T3BWBTJJ637U7FS2X2PKGNXLOA6QTA2VQRA5UDKB
 
@@ -217,7 +224,7 @@ This is a self-assessment, not a predicted score. Judges decide.
 
 | Criterion | Strengths | Gaps that could cost points |
 | --- | --- | --- |
-| Working product (30) | App runs and reads live Agreement #3 state; full lifecycle wired for all main actions; real 7-transaction Testnet run with one revision and exact release; clear judge walkthrough; 88-second genuine demo video with explorer evidence; error, pending, and confirmed states; 736 frontend tests, TypeScript, build, and 145 contract tests pass. | No hosted live demo; judges must run locally. Agreement #3 proof is read-only; other flows (dispute, auto-release, refund, cancel) were not run with real Testnet transactions. Scope-change and mutual dispute UIs are missing. Wallet setup is required for signing. |
+| Working product (30) | App runs and reads live Agreement #3 state; full lifecycle wired for all main actions; real 9-transaction Testnet run with one revision and two exact 0.5 XLM releases; clear judge walkthrough; 88-second genuine demo video with explorer evidence; error, pending, and confirmed states; 736 frontend tests, TypeScript, build, and 145 contract tests pass. | No hosted live demo; judges must run locally. Agreement #3 proof is read-only; other flows (dispute, auto-release, refund, cancel) were not run with real Testnet transactions. Scope-change and mutual dispute UIs are missing. Wallet setup is required for signing. |
 | Innovation (25) | Non-custodial admin-free Soroban escrow; revision cap and review-window fallback; permissionless refund after deadline; resolver splits with mutual fallback; two-sided scope-change approval in contract; official XLM SAC only; testnet network enforced at construction. | Escrow itself is not new. Scope-change innovation is not visible in the app. No stablecoin or Stellar-specific wallet/agent feature that a judge cannot get from a generic EVM escrow. |
 | Market fit (25) | Clear target segment and problem; documented platform fees and late-payment evidence; honest competitor comparison; adoption barriers, revenue hypotheses, interview questionnaire, and expansion path documented. | No user interviews, pilot, waitlist, or usage data. No hosted sign-up. XLM volatility and wallet onboarding are unsolved for real users. Testnet only. |
 | Code quality (20) | Clean Rust contract with 145 tests, checked arithmetic, lock-before-transfer pattern, no admin; typed Next.js/TypeScript code; 736 tests; secret-free repo; documented internal security review with known limits; MIT licence; docs separate facts, hypotheses, and assumptions. | Single 1,674-line contract file; no independent audit; no fuzzing; dependency audits not run; scope/mutual-dispute contract code has no UI; contract-only test counts are not shown in a coverage report. |
